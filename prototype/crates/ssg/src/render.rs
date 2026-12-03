@@ -14,7 +14,7 @@ const PDF_EDITION_ISBN: &str = "978-0-646-75501-4";
 const WRITTEN_START: &str = "2023";
 const WRITTEN_END: &str = "2026";
 const PUBLICATION_DATE: &str = "2026-11-25";
-const SITE_METADATA_DATE: &str = "2026-11-26";
+const SITE_METADATA_DATE: &str = "2026-12-03";
 
 pub fn escape(value: &str) -> String {
     value
@@ -50,9 +50,25 @@ fn template(input: &str, slots: &BTreeMap<String, String>) -> Result<String> {
     Ok(output)
 }
 
-fn publication_slots() -> BTreeMap<String, String> {
+fn publication_slots(works: &[Work]) -> BTreeMap<String, String> {
     let year = &PUBLICATION_DATE[..4];
-    BTreeMap::from([
+    let edition = format!("First Digital Edition, {year}");
+    let (poems, prose) = counts(works.iter());
+    let (english_count, chinese_count) = if prose == 0 {
+        (format!("{poems} poems"), format!("{poems} 首诗"))
+    } else {
+        (
+            format!("{poems} poems and {prose} prose pieces"),
+            format!("{poems} 首诗及 {prose} 篇散文"),
+        )
+    };
+    let description = format!(
+        "Three Worlds by Dai Pan. {english_count}, written {WRITTEN_START}–{WRITTEN_END}. {edition}. PDF ISBN {PDF_EDITION_ISBN}."
+    );
+    let mut slots = BTreeMap::from([
+        ("COLLECTION_DESCRIPTION".into(), description),
+        ("COLLECTION_WORKS_COUNT".into(), english_count),
+        ("COLLECTION_WORKS_COUNT_ZH".into(), chinese_count),
         ("WRITTEN_START".into(), WRITTEN_START.into()),
         ("WRITTEN_END".into(), WRITTEN_END.into()),
         ("PUBLICATION_DATE".into(), PUBLICATION_DATE.into()),
@@ -62,14 +78,17 @@ fn publication_slots() -> BTreeMap<String, String> {
             "CITATION_PUBLICATION_DATE".into(),
             PUBLICATION_DATE.replace('-', "/"),
         ),
-        (
-            "PDF_EDITION_LABEL".into(),
-            format!("First Digital Edition, {year}"),
-        ),
+        ("PDF_EDITION_LABEL".into(), edition),
         ("PDF_EDITION_ISBN".into(), PDF_EDITION_ISBN.into()),
         ("PDF_EDITION_PATH".into(), PDF_EDITION_PATH.into()),
         ("PDF_EDITION_URL".into(), format!("{DOMAIN}{PDF_EDITION_PATH}")),
-    ])
+    ]);
+    for (world, ..) in WORLDS {
+        let key = format!("{}_COUNT", world.replace('-', "_").to_ascii_uppercase());
+        let count = counts(works.iter().filter(|work| work.meta.world == world));
+        slots.insert(key, list_label(count));
+    }
+    slots
 }
 
 fn list_label((poems, prose): (usize, usize)) -> String {
@@ -78,28 +97,6 @@ fn list_label((poems, prose): (usize, usize)) -> String {
     } else {
         format!("{poems} poems")
     }
-}
-
-fn set_counts(html: &str, works: &[Work]) -> String {
-    let (p, s) = counts(works.iter());
-    let (still_p, still_s) = counts(works.iter().filter(|w| w.meta.world == "still-life"));
-    let full = if s == 0 {
-        format!("{p} poems")
-    } else {
-        format!("{p} poems and {s} prose pieces")
-    };
-    let zh = if s == 0 {
-        format!("{p} 首诗")
-    } else {
-        format!("{p} 首诗及 {s} 篇散文")
-    };
-    html.replace("79 poems", &full)
-        .replace("79 首诗", &zh)
-        .replace("27 poems", &list_label((still_p, still_s)))
-        .replace(
-            "Still Life (27)",
-            &format!("Still Life ({})", still_p + still_s),
-        )
 }
 
 fn first_line(work: &Work, class: &str, skin: &str) -> String {
@@ -414,7 +411,7 @@ fn render_work(
         seo,
         "<p class=\"poem-seo-citation\" {POEM_SKIN}>Cite as: {citation}</p></article>"
     );
-    let publication = publication_slots();
+    let publication = publication_slots(works);
     let mut schema: Value = serde_json::from_str(&template(
         &fs::read_to_string(root.join("site/data/work-schema.json"))?,
         &publication,
@@ -488,20 +485,17 @@ fn render_work(
         ("MANIFOLD_TRIGGER",r#"<button class="manifold-trigger" type="button" data-manifold-open aria-label="Open Manifold" aria-haspopup="dialog" aria-controls="manifold">Manifold</button>"#.to_owned()),
         ("MANIFOLD",manifold(scene,&title,visual)),
     ] { slots.insert(key.to_owned(),value); }
-    template(&set_counts(shell, works), &slots)
+    template(shell, &slots)
 }
 
 pub fn generate(root: &Path, output: &Path, works: &[Work], nav: &[Value]) -> Result<()> {
     let templates = root.join("site/templates");
-    let publication = publication_slots();
+    let publication = publication_slots(works);
     let edition_citation = template(
         &fs::read_to_string(templates.join("edition-citation.html"))?,
         &publication,
     )?;
-    let collection_record = set_counts(
-        &fs::read_to_string(templates.join("collection-record.html"))?,
-        works,
-    );
+    let collection_record = fs::read_to_string(templates.join("collection-record.html"))?;
     for route in [
         "home",
         "collection",
@@ -539,7 +533,7 @@ pub fn generate(root: &Path, output: &Path, works: &[Work], nav: &[Value]) -> Re
                 list_label(counts(works.iter().filter(|w| w.meta.world == route))),
             );
         }
-        let page = template(&set_counts(&input, works), &slots)?;
+        let page = template(&input, &slots)?;
         write_page(output, if route == "home" { "" } else { route }, &page)?;
     }
     let shell = fs::read_to_string(templates.join("work.html"))?;
@@ -618,7 +612,11 @@ pub fn indexes(root: &Path, output: &Path, works: &[Work], nav: &[Value]) -> Res
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
     );
     let mut add = |path: &str| {
-        let _ = writeln!(sitemap, "  <url><loc>{DOMAIN}{path}</loc></url>");
+        let _ = write!(sitemap, "  <url><loc>{DOMAIN}{path}</loc>");
+        if matches!(path, "/about" | "/collection") {
+            let _ = write!(sitemap, "<lastmod>{SITE_METADATA_DATE}</lastmod>");
+        }
+        sitemap.push_str("</url>\n");
     };
     for path in ["/", "/about", "/contact", "/collection", "/preface"] {
         add(path);
@@ -647,7 +645,7 @@ pub fn indexes(root: &Path, output: &Path, works: &[Work], nav: &[Value]) -> Res
         .split_once("## Key URLs")
         .context("Missing URLs marker in llms source")?
         .1;
-    let mut llms = template(&set_counts(front, works), &publication_slots())?;
+    let mut llms = template(front, &publication_slots(works))?;
     llms.push_str("## Works Index\n");
     for (world, label, roman, clock) in WORLDS {
         let list: Vec<_> = works.iter().filter(|w| w.meta.world == world).collect();

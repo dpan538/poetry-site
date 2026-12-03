@@ -1,6 +1,6 @@
 # daipan.ink
 
-The poetry site of Dai Pan / 潘岱. Contains *Three Worlds*, a collection of 79 poems
+The poetry site of Dai Pan / 潘岱. Contains *Three Worlds*, a collection of {{COLLECTION_WORKS_COUNT}}
 written from the threshold, in three volumes: Their World, Bless You, Still Life.
 Written {{WRITTEN_START}}–{{WRITTEN_END}}. English.
 
