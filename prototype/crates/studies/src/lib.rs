@@ -24,6 +24,103 @@ fn css(color: scene::Color) -> String {
         (color[2] * 255.) as u8
     )
 }
+// A small coverage atlas tinted with the original per-cell ink. Quantising
+// both hue and brightness used to erase fine modelling on faces and glass.
+struct DotBuffer {
+    width: usize,
+    pitch: usize,
+    masks: [Vec<u16>; 4],
+    ramps: Vec<Vec<u16>>,
+    previous_ink: Vec<[u8; 4]>,
+    bytes: Vec<u8>,
+}
+impl DotBuffer {
+    fn new(cols: usize, rows: usize, width: u32) -> Self {
+        let pitch = ((width as usize + cols / 2) / cols).clamp(3, 5);
+        let masks = std::array::from_fn(|g| {
+            let mut mask = Vec::with_capacity(pitch * pitch);
+            let r = [0., 0.27, 0.38, 0.48][g];
+            for j in 0..pitch {
+                for i in 0..pitch {
+                    let mut hits = 0;
+                    for u in 0..8 {
+                        for v in 0..8 {
+                            let x = (i as f32 + (u as f32 + 0.5) / 8.) / pitch as f32 - 0.5;
+                            let y = (j as f32 + (v as f32 + 0.5) / 8.) / pitch as f32 - 0.5;
+                            if x * x + y * y < r * r {
+                                hits += 1;
+                            }
+                        }
+                    }
+                    let coverage = hits as f32 / 64.;
+                    // Match the mean coverage across glyphs so crossing a
+                    // size threshold cannot cut bands into a light gradient.
+                    let gain = [0., 0.69, 0.53, 0.45][g] + coverage * [0., 0.94, 0.83, 0.632][g];
+                    mask.push((gain * 256.) as u16);
+                }
+            }
+            mask
+        });
+        Self {
+            // Blend adjacent glyph coverages for the RGB canvas.
+            // Text export retains the original four discrete characters.
+            ramps: (0..256)
+                .map(|level| {
+                    let t = ((level as f32 / 255. - 0.10) / 0.38).clamp(0., 2.);
+                    let lo = 1 + (t as usize).min(1);
+                    let u = t - (lo - 1) as f32;
+                    masks[lo]
+                        .iter()
+                        .zip(&masks[lo + 1])
+                        .map(|(&a, &b)| (a as f32 * (1. - u) + b as f32 * u).round() as u16)
+                        .collect()
+                })
+                .collect(),
+            previous_ink: vec![[255; 4]; cols * rows],
+            width: cols * pitch,
+            pitch,
+            masks,
+            bytes: vec![255; cols * rows * pitch * pitch * 4],
+        }
+    }
+    // When the display resolves only about two pixels per dot, scaling a
+    // high-contrast stamp produces broad moiré bands on the bare walls.
+    // Attenuate only the dot carrier, preserving its mean and the scene edges.
+    fn filter_subpixel_dots(&mut self, pixels_per_cell: f32) {
+        let detail = ((pixels_per_cell - 2.15) / 1.65).clamp(0., 1.);
+        for ramp in &mut self.ramps {
+            let mean = ramp.iter().map(|&v| v as f32).sum::<f32>() / ramp.len() as f32;
+            for k in ramp {
+                *k = (mean + (*k as f32 - mean) * (0.045 + 0.41 * detail)).round() as u16;
+            }
+        }
+    }
+
+    fn stamp(&mut self, x: usize, y: usize, glyph: u8, color: scene::Color) {
+        let rgb = color.map(|v| (v * 255. + 0.5) as u32);
+        let key = [rgb[0] as u8, rgb[1] as u8, rgb[2] as u8, glyph];
+        let old = &mut self.previous_ink[y * (self.width / self.pitch) + x];
+        if *old == key {
+            return;
+        }
+        *old = key;
+        let mask = if glyph == 0 {
+            &self.masks[0]
+        } else {
+            &self.ramps[rgb[0].max(rgb[1]).max(rgb[2]) as usize]
+        };
+        for j in 0..self.pitch {
+            let start = ((y * self.pitch + j) * self.width + x * self.pitch) * 4;
+            let row = &mut self.bytes[start..start + self.pitch * 4];
+            for (i, pixel) in row.chunks_exact_mut(4).enumerate() {
+                let k = mask[j * self.pitch + i] as u32;
+                for ch in 0..3 {
+                    pixel[ch] = ((rgb[ch] * k) >> 8).min(255) as u8;
+                }
+            }
+        }
+    }
+}
 struct Renderer {
     ctx: CanvasRenderingContext2d,
     atlas: HtmlCanvasElement,
@@ -37,9 +134,11 @@ struct Renderer {
     y_edges: Vec<u32>,
     slot_w: u32,
     slot_h: u32,
+    dots: Option<DotBuffer>,
 }
 impl Renderer {
     fn new(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
+        let sixth_batch = scene::is_sixth_batch(kind);
         let (cols, rows) = match (kind, narrow) {
             (scene::SHADOW, true) => (68, 40),
             (scene::SHADOW, false) => (102, 60),
@@ -54,6 +153,10 @@ impl Renderer {
             (scene::THERMOS | scene::WHITE_TREE | scene::FEATHER | scene::BLACK_PAINT, false) => {
                 (119, 70)
             }
+            (scene::sixth::ROOM, true) => (391, 230),
+            (scene::sixth::ROOM, false) => (612, 360),
+            (_, true) if sixth_batch => (340, 200),
+            (_, false) if sixth_batch => (510, 300),
             (_, true) if scene::is_fourth_batch(kind) => (102, 60),
             (_, false) if scene::is_fourth_batch(kind) => (136, 80),
             (5, true) => (119, 70),
@@ -63,7 +166,9 @@ impl Renderer {
         };
         let scene = Scene::new(kind, cols, rows);
         let mut encoder = Encoder::new(&scene.palette, cols);
-        if scene::is_illustration(kind) {
+        if sixth_batch {
+            encoder = encoder.with_clean_inks();
+        } else if scene::is_illustration(kind) {
             encoder = encoder.with_illustration_inks();
         } else if (scene::is_poem_study(kind) && kind != scene::CUBE)
             || scene::is_fourth_batch(kind)
@@ -86,6 +191,17 @@ impl Renderer {
             .max(1) as f64;
         let width = (css_width * dpr).round() as u32;
         let height = (width as f64 * rows as f64 / cols as f64).round() as u32;
+        // Whole glyphs avoid changing dot size every few columns at fractional DPR.
+        let dots = sixth_batch.then(|| {
+            let mut buffer = DotBuffer::new(cols, rows, width);
+            if kind == scene::sixth::ROOM {
+                buffer.filter_subpixel_dots(width as f32 / cols as f32);
+            }
+            buffer
+        });
+        let (width, height) = dots.as_ref().map_or((width, height), |d| {
+            (d.width as u32, (rows * d.pitch) as u32)
+        });
         canvas.set_width(width);
         canvas.set_height(height);
         let cell_w = width as f64 / cols as f64;
@@ -111,28 +227,34 @@ impl Renderer {
         let ac = context(&atlas)?;
         ac.set_fill_style_str(&css(scene.ground));
         ac.fill_rect(0., 0., atlas.width() as f64, atlas.height() as f64);
+        ac.set_font(&format!(
+            "{}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+            cell_w / 0.6
+        ));
+        ac.set_text_align("center");
+        ac.set_text_baseline("middle");
+        let glyphs = CHARS.map(|glyph| glyph.to_string());
         for (ink, color) in scene.palette.iter().enumerate() {
             ac.set_fill_style_str(&css(*color));
-            for glyph in 1..CHARS.len() {
+            for (glyph, character) in glyphs.iter().enumerate().skip(1) {
                 let (x, y) = ((glyph as u32 * slot_w) as f64, (ink as u32 * slot_h) as f64);
-                // The actual upstream monospace masks, rather than hand-drawn
-                // circles. Preserve font baseline and device-pixel cell sizing.
-                ac.set_font(&format!(
-                    "{}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-                    cell_w / 0.6
-                ));
-                ac.set_text_align("center");
-                ac.set_text_baseline("middle");
-                ac.save();
-                ac.begin_path();
-                ac.rect(x, y, slot_w as f64, slot_h as f64);
-                ac.clip();
-                ac.fill_text(
-                    &CHARS[glyph].to_string(),
-                    x + slot_w as f64 / 2.,
-                    y + slot_h as f64 / 2.,
-                )?;
-                ac.restore();
+                if sixth_batch {
+                    let dots = dots.as_ref().unwrap();
+                    for j in 0..dots.pitch {
+                        for i in 0..dots.pitch {
+                            let gain = dots.masks[glyph][j * dots.pitch + i] as f32 / 256.;
+                            ac.set_fill_style_str(&css(color.map(|ch| (ch * gain).min(1.))));
+                            ac.fill_rect(x + i as f64, y + j as f64, 1., 1.);
+                        }
+                    }
+                } else {
+                    ac.save();
+                    ac.begin_path();
+                    ac.rect(x, y, slot_w as f64, slot_h as f64);
+                    ac.clip();
+                    ac.fill_text(character, x + slot_w as f64 / 2., y + slot_h as f64 / 2.)?;
+                    ac.restore();
+                }
             }
         }
         ctx.set_fill_style_str(&css(scene.ground));
@@ -151,11 +273,14 @@ impl Renderer {
             ],
             frame: vec![Cell::default(); cols * rows],
             counts: [0; 4],
-            entrance: kind != scene::WHITE_TREE && !scene::is_fourth_batch(kind),
+            entrance: kind != scene::WHITE_TREE
+                && !scene::is_fourth_batch(kind)
+                && !scene::is_sixth_batch(kind),
             x_edges,
             y_edges,
             slot_w,
             slot_h,
+            dots,
         })
     }
     fn draw(&mut self, t: f32) -> Result<(), JsValue> {
@@ -177,6 +302,10 @@ impl Renderer {
                 let at = y * self.scene.cols + x;
                 self.frame[at] = cell;
                 self.counts[cell.glyph as usize] += 1;
+                if let Some(dots) = &mut self.dots {
+                    dots.stamp(x, y, cell.glyph, sample.color);
+                    continue;
+                }
                 if self.previous[at] == cell {
                     continue;
                 }
@@ -188,13 +317,14 @@ impl Renderer {
                 if dw == 0 || dh == 0 {
                     continue;
                 }
+                let (offset_x, offset_y) = ((self.slot_w - dw) / 2, (self.slot_h - dh) / 2);
                 // Copy whole device pixels, without resizing the full Canvas
                 // texture in CSS. Fractional resampling used to create moire.
                 self.ctx
                     .draw_image_with_html_canvas_element_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
                         &self.atlas,
-                        (cell.glyph as u32 * self.slot_w + (self.slot_w - dw) / 2) as f64,
-                        (cell.ink as u32 * self.slot_h + (self.slot_h - dh) / 2) as f64,
+                        (cell.glyph as u32 * self.slot_w + offset_x) as f64,
+                        (cell.ink as u32 * self.slot_h + offset_y) as f64,
                         dw as f64,
                         dh as f64,
                         dx as f64,
@@ -204,16 +334,33 @@ impl Renderer {
                     )?;
             }
         }
+        if let Some(dots) = &self.dots {
+            let frame = web_sys::ImageData::new_with_u8_clamped_array(
+                wasm_bindgen::Clamped(&dots.bytes),
+                dots.width as u32,
+            )?;
+            self.ctx.put_image_data(&frame, 0., 0.)?;
+        }
         Ok(())
     }
 }
 type Frame = Closure<dyn FnMut(f64)>;
+fn playback_time(seconds: f32, duration: Option<f32>, looping: bool) -> f32 {
+    match duration {
+        Some(end) if looping => seconds.rem_euclid(end),
+        Some(end) => seconds.min(end),
+        None => seconds,
+    }
+}
+
 struct Player {
     renderer: RefCell<Renderer>,
     elapsed: Flag<f32>,
     duration: Option<f32>,
+    looping: bool,
     paused: Flag<bool>,
     last: Flag<Option<f64>>,
+    frame_carry: Option<Flag<f64>>,
     pending: Flag<Option<i32>>,
     callback: RefCell<Option<Frame>>,
 }
@@ -222,7 +369,7 @@ impl Player {
         seconds.clamp(0., self.duration.unwrap_or(f32::INFINITY))
     }
     fn finished(&self) -> bool {
-        self.duration.is_some_and(|end| self.elapsed.get() >= end)
+        !self.looping && self.duration.is_some_and(|end| self.elapsed.get() >= end)
     }
     fn request(&self) {
         if self.paused.get() || self.pending.get().is_some() {
@@ -250,11 +397,28 @@ impl Player {
             self.last.set(Some(now));
         }
         let dt = now - last;
-        if dt >= 1000. / 15. {
+        let draw = if let Some(carry) = &self.frame_carry {
+            let frame = 1000. / 24.;
+            let ready = dt + carry.get() >= frame;
+            if ready {
+                carry.set(if dt < 500. {
+                    (dt + carry.get()) % frame
+                } else {
+                    0.
+                });
+            }
+            ready
+        } else {
+            dt >= 1000. / 15.
+        };
+        if draw {
             self.last.set(Some(now));
             if dt < 500. {
-                self.elapsed
-                    .set(self.limit(self.elapsed.get() + dt as f32 / 1000.));
+                self.elapsed.set(playback_time(
+                    self.elapsed.get() + dt as f32 / 1000.,
+                    self.duration,
+                    self.looping,
+                ));
             }
             let _ = self.renderer.borrow_mut().draw(self.elapsed.get());
         }
@@ -269,19 +433,30 @@ impl Player {
 pub struct SceneStudy {
     player: Rc<Player>,
 }
-#[wasm_bindgen]
+
 impl SceneStudy {
-    #[wasm_bindgen(constructor)]
-    pub fn new(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
+    fn create(
+        canvas: HtmlCanvasElement,
+        kind: u8,
+        narrow: bool,
+        start_time: Option<f32>,
+        looping: bool,
+    ) -> Result<Self, JsValue> {
         if !scene::is_study(kind) {
             return Err(JsValue::from_str("Unknown study"));
         }
+        let mut renderer = Renderer::new(canvas, kind, narrow)?;
+        let elapsed = start_time.unwrap_or(0.);
+        renderer.entrance &= start_time.is_none();
+        renderer.draw(elapsed)?;
         let player = Rc::new(Player {
-            renderer: RefCell::new(Renderer::new(canvas, kind, narrow)?),
-            elapsed: Flag::new(0.),
+            renderer: RefCell::new(renderer),
+            elapsed: Flag::new(elapsed),
             duration: scene::duration(kind),
+            looping,
             paused: Flag::new(true),
             last: Flag::new(None),
+            frame_carry: scene::is_sixth_batch(kind).then(|| Flag::new(0.)),
             pending: Flag::new(None),
             callback: RefCell::new(None),
         });
@@ -291,8 +466,18 @@ impl SceneStudy {
                 p.tick(now)
             }
         }));
-        player.renderer.borrow_mut().draw(0.)?;
         Ok(Self { player })
+    }
+}
+
+#[wasm_bindgen]
+impl SceneStudy {
+    #[wasm_bindgen(constructor)]
+    pub fn new(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
+        Self::create(canvas, kind, narrow, None, false)
+    }
+    pub fn new_looping(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
+        Self::create(canvas, kind, narrow, None, true)
     }
     pub fn play(&self) {
         if self.player.finished() {
@@ -323,6 +508,12 @@ impl SceneStudy {
     }
     pub fn stats(&self) -> String {
         format!("{:?}", self.player.renderer.borrow().counts)
+    }
+    pub fn columns(&self) -> usize {
+        self.player.renderer.borrow().scene.cols
+    }
+    pub fn rows(&self) -> usize {
+        self.player.renderer.borrow().scene.rows
     }
     pub fn ascii(&self) -> String {
         let r = self.player.renderer.borrow();
@@ -389,6 +580,16 @@ fn published_kind(slug: &str) -> Option<u8> {
         "just-a-sign" => Some(scene::JUST_A_SIGN),
         "ears" => Some(scene::EARS),
         "candle" => Some(scene::CANDLE),
+        "photo" => Some(scene::sixth::PHOTO),
+        "trash" => Some(scene::sixth::TRASH),
+        "telecine" => Some(scene::sixth::TELECINE),
+        "roaring" => Some(scene::sixth::ROARING),
+        "side" => Some(scene::sixth::SIDE),
+        "unworthy" => Some(scene::sixth::UNWORTHY),
+        "traces-of-healing" => Some(scene::sixth::TRACES),
+        "room" => Some(scene::sixth::ROOM),
+        "green-tea" => Some(scene::sixth::GREEN_TEA),
+        "pockets" => Some(scene::sixth::POCKETS),
         _ => None,
     }
 }
@@ -399,15 +600,18 @@ pub fn mount_atmosphere(canvas: HtmlCanvasElement, slug: &str) -> Result<SceneSt
     let kind = published_kind(slug)
         .ok_or_else(|| JsValue::from_str("Unknown published MANIFOLD atmosphere"))?;
     let window = web_sys::window().ok_or_else(|| JsValue::from_str("Missing window"))?;
-    let narrow = window
-        .match_media("(max-width: 700px)")?
-        .is_some_and(|m| m.matches());
+    let narrow = if scene::is_sixth_batch(kind) {
+        canvas.client_width() < 510
+    } else {
+        window
+            .match_media("(max-width: 700px)")?
+            .is_some_and(|m| m.matches())
+    };
     let reduced = window
         .match_media("(prefers-reduced-motion: reduce)")?
         .is_some_and(|m| m.matches());
-    let animation = SceneStudy::new(canvas, kind, narrow)?;
-    if reduced {
-        let still = match kind {
+    let start_time = if reduced {
+        Some(match kind {
             scene::SHADOW => 14.,
             scene::CUBE => 18.,
             scene::THERMOS => 2.,
@@ -424,10 +628,24 @@ pub fn mount_atmosphere(canvas: HtmlCanvasElement, slug: &str) -> Result<SceneSt
             scene::MISSING => 5.3,
             scene::AFTER_SNOW => 9.5,
             scene::JUST_A_SIGN | scene::EARS => 5.4,
+            scene::sixth::PHOTO => 7.5,
+            scene::sixth::TRASH => 5.6,
+            scene::sixth::TELECINE => 8.7,
+            scene::sixth::ROARING => 4.9,
+            scene::sixth::SIDE => 7.2,
+            scene::sixth::UNWORTHY => 19.6,
+            scene::sixth::TRACES => 12.8,
+            scene::sixth::ROOM => 8.5,
+            scene::sixth::GREEN_TEA => 9.4,
+            scene::sixth::POCKETS => 6.52,
             _ => 0.,
-        };
-        animation.seek(still)?;
+        })
     } else {
+        None
+    };
+    let animation =
+        SceneStudy::create(canvas, kind, narrow, start_time, kind == scene::sixth::ROOM)?;
+    if !reduced {
         animation.play();
     }
     Ok(animation)
@@ -435,7 +653,16 @@ pub fn mount_atmosphere(canvas: HtmlCanvasElement, slug: &str) -> Result<SceneSt
 
 #[cfg(test)]
 mod publication_tests {
-    use super::{published_kind, scene};
+    use super::{playback_time, published_kind, scene};
+
+    #[test]
+    fn only_looping_playback_wraps_at_the_end() {
+        let duration = scene::duration(scene::JUST_A_SIGN);
+        assert_eq!(playback_time(12., duration, true), 0.);
+        assert_eq!(playback_time(12.25, duration, true), 0.25);
+        assert_eq!(playback_time(12.25, duration, false), 12.);
+        assert_eq!(playback_time(12.25, None, true), 12.25);
+    }
 
     #[test]
     fn only_approved_studies_have_publication_ids() {
@@ -465,6 +692,16 @@ mod publication_tests {
             ("just-a-sign", scene::JUST_A_SIGN),
             ("ears", scene::EARS),
             ("candle", scene::CANDLE),
+            ("photo", scene::sixth::PHOTO),
+            ("trash", scene::sixth::TRASH),
+            ("telecine", scene::sixth::TELECINE),
+            ("roaring", scene::sixth::ROARING),
+            ("side", scene::sixth::SIDE),
+            ("unworthy", scene::sixth::UNWORTHY),
+            ("traces-of-healing", scene::sixth::TRACES),
+            ("room", scene::sixth::ROOM),
+            ("green-tea", scene::sixth::GREEN_TEA),
+            ("pockets", scene::sixth::POCKETS),
         ] {
             assert_eq!(published_kind(slug), Some(kind));
         }

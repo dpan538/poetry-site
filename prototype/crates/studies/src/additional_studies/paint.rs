@@ -26,7 +26,7 @@ impl Painting {
         }
     }
 
-    fn fill(&mut self, bounds: [f32; 4], color: u32, alpha: impl Fn(Point) -> f32) {
+    pub(super) fn fill(&mut self, bounds: [f32; 4], color: u32, alpha: impl Fn(Point) -> f32) {
         let cols = self.cols as f32;
         let rows = self.rows as f32;
         let left = (bounds[0] * cols).floor().max(0.) as usize;

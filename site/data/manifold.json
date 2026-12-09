@@ -200,14 +200,14 @@
     ]
   },
   "bless-you/telecine": {
-    "piece": "salt-flat",
-    "description": "The vercel triangle over a mirror of salt, the sun rising behind its tip.",
-    "excerpt": "Unable to pick up flowers and wine,\nThe pen I put down now turns into your food.",
+    "description": "A single cat watches the camera approach. Its eyes shift as a dolly zoom brings the blurred lights of the alley up behind it.",
+    "excerpt": "The shape formed by a group of cats —\ncan tell you the dog's name.",
     "keywords": [
-      "desert",
-      "thinking",
-      "farewell"
-    ]
+      "cat",
+      "focus",
+      "distance"
+    ],
+    "piece": "telecine"
   },
   "bless-you/the-absurd": {
     "description": "The sun sets past a pine headland, lit cloud, glitter on rolling sea.",
@@ -240,24 +240,24 @@
     "piece": "deep-reef"
   },
   "bless-you/traces-of-healing": {
-    "piece": "deep-reef",
-    "description": "Light shafts, swaying kelp and a turning school of fish over a reef.",
-    "excerpt": "I see what little green remains, dwells,\nLingering between the broken steps of the church,",
+    "description": "Grass pushes through a widening crack in the ground. Leaves unfurl, buds open and the stems bend together in the wind.",
+    "excerpt": "I see what little green remains, dwells,\nLingering between the broken steps of the church,\nIn front of my eyes.",
     "keywords": [
-      "church",
-      "dwells",
-      "remains"
-    ]
+      "cracks",
+      "grass",
+      "flowers"
+    ],
+    "piece": "traces-of-healing"
   },
   "bless-you/unworthy": {
-    "description": "Amer fort floodlit gold on its hill, mirrored in maota lake at night.",
-    "excerpt": "My worth and my value—how would I be aware?",
+    "description": "A typewriter taps out three questions about worth. The carriage returns twice before the last line appears, “Should I even care?”",
+    "excerpt": "Should I answer, should I not,\nShould I even care?",
     "keywords": [
       "value",
       "worth",
-      "valued"
+      "questions"
     ],
-    "piece": "amer-fort"
+    "piece": "unworthy"
   },
   "bless-you/wandering": {
     "description": "The vercel triangle over a mirror of salt, the sun rising behind its tip.",
@@ -400,14 +400,14 @@
     "piece": "planet-scale"
   },
   "still-life/green-tea": {
-    "description": "The taj mahal at sunrise, mirrored in its pool through morning haze.",
-    "excerpt": "I had been eating breakfast for half an hour.\nI nodded, then made myself a cup of hot tea,",
+    "description": "Beside an open book and a slice of strawberry cake, leaves settle to the bottom of a glass cup as the tea deepens in color.",
+    "excerpt": "I nodded, then made myself a cup of hot tea,\nGreen tea.",
     "keywords": [
-      "breakfast",
+      "book",
       "tea",
-      "morning"
+      "leaves"
     ],
-    "piece": "taj-dawn"
+    "piece": "green-tea"
   },
   "still-life/how-to-use-an-edible-tomato": {
     "description": "The vercel triangle over a mirror of salt, the sun rising behind its tip.",
@@ -450,14 +450,14 @@
     "piece": "night-coast"
   },
   "still-life/photo": {
-    "description": "A desert highway at dusk, rushing toward the mountains and last light.",
-    "excerpt": "weeping in the sunny day, where\nwatching distant valleys and trains",
+    "description": "A gallery visitor faces a framed railway station. Inside the picture, people wave goodbye as the train pulls away, leaving the platforms empty.",
+    "excerpt": "When all that remains is a photo,\nThen nothing truly remains at all.",
     "keywords": [
-      "valleys",
-      "weeping",
-      "sunny"
+      "gallery",
+      "train",
+      "farewell"
     ],
-    "piece": "night-highway"
+    "piece": "photo"
   },
   "still-life/platform": {
     "description": "Dusk aarti on the ganga, lamps on the steps and diyas on the water.",
@@ -470,14 +470,14 @@
     "piece": "varanasi-ghats"
   },
   "still-life/roaring": {
-    "description": "A volcano erupting at night, lava rivers, an ash plume full of lightning.",
-    "excerpt": "Roaring, sneezing, sobbing.",
+    "description": "A window opens in an unlit room. Thirteen floors below, a line inches toward a bar as headlights pass under neon signs.",
+    "excerpt": "Eleven-thirty roaring,\nThe street below is still shouting.",
     "keywords": [
-      "roaring",
-      "sobbing",
-      "sneezing"
+      "window",
+      "voices",
+      "traffic"
     ],
-    "piece": "volcano-night"
+    "piece": "roaring"
   },
   "still-life/sleeping-in": {
     "description": "A white limestone arcade and courtyard pool under a bright blue sky; a few pink beads drift across blue water beside an empty boat.",
@@ -680,14 +680,14 @@
     "piece": "manifesto"
   },
   "their-world/pockets": {
-    "description": "A dark planet cut into the planetscale mark, backlit, a moon circling.",
-    "excerpt": "Small birds being caught, tight, hold,\nStuffing all the beauty before sunset, into pockets.",
+    "description": "In the park, a child picks a white flower and hands it to a friend, who slips it into a coat pocket before sunset.",
+    "excerpt": "Stuffing all the beauty before sunset, into pockets.",
     "keywords": [
-      "sunset",
-      "birds",
-      "pockets"
+      "children",
+      "flower",
+      "sunset"
     ],
-    "piece": "planet-scale"
+    "piece": "pockets"
   },
   "their-world/private-sky": {
     "piece": "private-blue",
@@ -700,14 +700,14 @@
     ]
   },
   "their-world/room": {
-    "description": "A night city whose boulevards trace the command key in streetlight.",
-    "excerpt": "Idle soul, drifting without purpose,\nBarren rooms, no spirits to share this life.",
+    "description": "One dorm room opens into another. The bed and window are familiar, but tablets, a train ticket and a pencil have taken the place of cups and bottle caps.",
+    "excerpt": "Empty rooms within empty rooms,\nObtained a bored person,\nAnd a table of mineral water bottle caps.",
     "keywords": [
-      "spirits",
       "rooms",
-      "streets"
+      "traces",
+      "repetition"
     ],
-    "piece": "command-city"
+    "piece": "room"
   },
   "their-world/shadow": {
     "description": "A person pauses at a stair landing. Two profiles on the warm plaster drift together and resolve into one while the open door holds the blue winter twilight.",
@@ -720,14 +720,14 @@
     "piece": "shadow"
   },
   "their-world/side": {
-    "description": "Sunset on lake pichola, udaipur's palaces glowing over the water.",
-    "excerpt": "Joy from the end of time, so beautiful,\nJoin us, come to the new world.",
+    "description": "Concert posters curl away from a white wall. Red letters appear between the scraps until the invitation reads “JOIN US!!”",
+    "excerpt": "Join us. Join us. Join us.\nJoin us! Join us! Join us!",
     "keywords": [
-      "joy",
-      "world",
-      "beautiful"
+      "posters",
+      "invitation",
+      "wall"
     ],
-    "piece": "lake-pichola"
+    "piece": "side"
   },
   "their-world/siren": {
     "description": "A volcano erupting at night, lava rivers, an ash plume full of lightning.",
@@ -800,14 +800,14 @@
     "piece": "misty-forest"
   },
   "their-world/trash": {
-    "description": "The sun sinks into a drifting sea of orange cloud at dusk.",
-    "excerpt": "Worn by fingers until colors fade to whispers,\nOr scorched by relentless sun until all living traces vanish.",
+    "description": "A scrap of crimson plastic flicks its tail like a fish. The current presses it against a net and carries it past a wooden post.",
+    "excerpt": "My shell, a transparent membrane, crimson,\nEmerald hues dissolving in boundless waters, swirling, foaming.",
     "keywords": [
-      "sun",
-      "fade",
-      "vanish"
+      "river",
+      "plastic",
+      "net"
     ],
-    "piece": "cloud-sea"
+    "piece": "trash"
   },
   "their-world/umbrella": {
     "description": "The café and rainy street begin in black and white. Yellow drops pass down the café window, leaving wet tracks that gradually join together.",

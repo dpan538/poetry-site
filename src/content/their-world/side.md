@@ -1,5 +1,6 @@
 ---
 title: "Side"
+manifoldScene: "side"
 world: "their-world"
 order: 7
 firstLine: "We have no name."

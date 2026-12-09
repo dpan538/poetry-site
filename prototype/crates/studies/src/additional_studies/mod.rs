@@ -5,6 +5,7 @@ mod interiors;
 mod missing;
 mod objects;
 mod paint;
+pub(crate) mod sixth;
 
 use super::{Material, Sample};
 use paint::Painting;

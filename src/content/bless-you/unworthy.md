@@ -1,5 +1,6 @@
 ---
 title: "Unworthy"
+manifoldScene: "unworthy"
 world: "bless-you"
 order: 11
 firstLine: "People ask me, unabashedly, What value I carry, what worth I hold."

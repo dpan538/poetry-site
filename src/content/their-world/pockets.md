@@ -1,5 +1,6 @@
 ---
 title: "Pockets"
+manifoldScene: "pockets"
 world: "their-world"
 order: 18
 firstLine: "Walking quarter of the way, dream not yet awake."

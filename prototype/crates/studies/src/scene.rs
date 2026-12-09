@@ -1,3 +1,4 @@
+pub(crate) use additional_studies::sixth;
 #[path = "additional_studies/mod.rs"]
 mod additional_studies;
 pub(crate) use additional_studies::{
@@ -31,11 +32,18 @@ pub fn is_poem_study(kind: u8) -> bool {
 }
 
 pub fn is_study(kind: u8) -> bool {
-    matches!(kind, 0 | 1 | 3 | 4 | 5) || is_poem_study(kind) || is_fourth_batch(kind)
+    matches!(kind, 0 | 1 | 3 | 4 | 5)
+        || is_poem_study(kind)
+        || is_fourth_batch(kind)
+        || is_sixth_batch(kind)
+}
+
+pub fn is_sixth_batch(kind: u8) -> bool {
+    (sixth::PHOTO..=sixth::POCKETS).contains(&kind)
 }
 
 pub fn is_illustration(kind: u8) -> bool {
-    (COIN..=CANDLE).contains(&kind)
+    (COIN..=CANDLE).contains(&kind) || is_sixth_batch(kind)
 }
 
 pub fn is_fourth_batch(kind: u8) -> bool {
@@ -48,6 +56,7 @@ pub fn duration(kind: u8) -> Option<f32> {
         UMBRELLA => Some(13.),
         BORING_CLOUDS => Some(12.),
         COTTAGE => Some(14.),
+        sixth::PHOTO..=sixth::POCKETS => sixth::duration(kind),
         _ => additional_studies::duration(kind),
     }
 }
@@ -206,6 +215,7 @@ enum Artwork {
     ThirdBatch(third_batch::Artwork),
     FourthBatch(fourth_batch::Artwork),
     Additional(additional_studies::Artwork),
+    Sixth(sixth::Artwork),
 }
 impl Scene {
     pub fn new(kind: u8, cols: usize, rows: usize) -> Self {
@@ -321,6 +331,9 @@ impl Scene {
                 COIN..=CANDLE => {
                     Artwork::Additional(additional_studies::Artwork::new(kind, cols, rows))
                 }
+                sixth::PHOTO..=sixth::POCKETS => {
+                    Artwork::Sixth(sixth::Artwork::new(kind, cols, rows))
+                }
                 _ => Artwork::Atmosphere(artwork::Artwork::new(kind, cols, rows)),
             },
         }
@@ -331,6 +344,7 @@ impl Scene {
             Artwork::ThirdBatch(scene) => scene.update(seconds),
             Artwork::FourthBatch(scene) => scene.update(seconds),
             Artwork::Additional(scene) => scene.update(seconds),
+            Artwork::Sixth(scene) => scene.update(seconds),
         }
     }
     pub fn sample(&self, x: usize, y: usize, _seconds: f32) -> Sample {
@@ -339,6 +353,7 @@ impl Scene {
             Artwork::ThirdBatch(scene) => scene.sample(x, y),
             Artwork::FourthBatch(scene) => scene.sample(x, y),
             Artwork::Additional(scene) => scene.sample(x, y),
+            Artwork::Sixth(scene) => scene.sample(x, y),
         }
     }
 }

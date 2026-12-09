@@ -291,6 +291,7 @@ pub struct Scene {
 #[derive(Deserialize)]
 struct CatalogEntry {
     piece: String,
+    title: Option<String>,
     painting: Option<PaintingCredit>,
     original: Option<OriginalCredit>,
 }
@@ -318,6 +319,11 @@ struct PaintingCredit {
 
 fn manifold(scene: &Scene, title: &str, visual: &CatalogEntry) -> String {
     let piece = escape(&scene.piece);
+    let subtitle = visual
+        .title
+        .as_deref()
+        .map(|name| format!(" — {}", escape(name)))
+        .unwrap_or_default();
     let (desc, marker) = if let Some(original) = &visual.original {
         (
             format!(
@@ -355,7 +361,7 @@ fn manifold(scene: &Scene, title: &str, visual: &CatalogEntry) -> String {
         .collect::<Vec<_>>()
         .join(" <span aria-hidden=\"true\">·</span> ");
     format!(
-        r#"<dialog id="manifold" class="manifold" aria-label="Manifold — {title}" data-piece="{piece}"{marker}>
+        r#"<dialog id="manifold" class="manifold" aria-label="Manifold — {title}{subtitle}" data-piece="{piece}"{marker}>
   <form class="manifold-exit" method="dialog"><button class="manifold-close" type="submit" autofocus aria-label="Close Manifold">×</button></form>
   <figure class="manifold-center">
     <div class="manifold-plate">

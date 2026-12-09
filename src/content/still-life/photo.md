@@ -1,5 +1,6 @@
 ---
 title: "Photo"
+manifoldScene: "photo"
 world: "still-life"
 order: 25
 firstLine: "Many people walk down, over the sake of my head, On the white wall ahead, I see smiling faces with urban minds."

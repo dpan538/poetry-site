@@ -1,5 +1,6 @@
 ---
 title: "Roaring"
+manifoldScene: "roaring"
 world: "still-life"
 order: 4
 firstLine: "Roaring, sneezing, sobbing."

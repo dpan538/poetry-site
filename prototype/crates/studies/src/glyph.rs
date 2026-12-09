@@ -49,6 +49,7 @@ pub struct Encoder {
     tone: Vec<f32>,
     dither_strength: f64,
     illustration: bool,
+    clean_inks: bool,
 }
 impl Encoder {
     pub fn new(palette: &[Color], columns: usize) -> Self {
@@ -58,6 +59,7 @@ impl Encoder {
             columns,
             dither_strength: 1.,
             illustration: false,
+            clean_inks: false,
             tone: (0..=1024)
                 .map(|i| {
                     let v = i as f64 / 256.;
@@ -76,6 +78,11 @@ impl Encoder {
     }
     pub fn with_illustration_inks(mut self) -> Self {
         self.illustration = true;
+        self
+    }
+    pub fn with_clean_inks(mut self) -> Self {
+        self.illustration = true;
+        self.clean_inks = true;
         self
     }
     fn nearest(&mut self, color: Color) -> u8 {
@@ -165,6 +172,9 @@ impl Encoder {
         let peak = r.max(g).max(b);
         let low = r.min(g).min(b);
         let chroma = peak - low;
+        if self.clean_inks {
+            return self.clean_cell(sample, x, y);
+        }
         let level = peak.clamp(0., 1.).powf(0.78) * sample.opacity;
         let threshold = BAYER[(y & 3) * 4 + (x & 3)] * 0.0625;
         let glyph = (level * 3. + 0.35 * (threshold - 0.47)).round() as usize;
@@ -196,6 +206,50 @@ impl Encoder {
         let ink = NEUTRAL_INKS.len() + (hue_index * SATURATIONS.len() + sat) * VALUES.len() + val;
         Cell {
             glyph: glyph as u8,
+            ink: ink as u8,
+        }
+    }
+
+    fn clean_cell(&mut self, sample: Sample, x: usize, y: usize) -> Cell {
+        let [r, g, b] = sample.color;
+        let peak = r.max(g).max(b);
+        let chroma = peak - r.min(g).min(b);
+        let level = peak * sample.opacity;
+        let threshold = BAYER[(y & 3) * 4 + (x & 3)] / 16.;
+        let glyph = if level < 0.045 {
+            0
+        } else if level < 0.28 {
+            1
+        } else if level < 0.66 {
+            2
+        } else {
+            3
+        };
+        if glyph == 0 {
+            return Cell::default();
+        }
+        let brightness = (0.50 + 0.55 * level).min(1.);
+        let saturation = chroma / peak;
+        if saturation < 0.11 {
+            let ink = self.palette[..NEUTRAL_INKS.len()]
+                .iter()
+                .position(|c| c[0] >= brightness)
+                .unwrap_or(NEUTRAL_INKS.len() - 1) as u8;
+            return Cell { glyph, ink };
+        }
+        let hue = if r >= g.max(b) {
+            (g - b) / chroma
+        } else if g >= b {
+            2. + (b - r) / chroma
+        } else {
+            4. + (r - g) / chroma
+        };
+        let sector = (hue.rem_euclid(6.) * HUES as f32 / 6.).round() as usize % HUES;
+        let sat = tone_slot(&SATURATIONS, saturation, 0.50);
+        let val = tone_slot(&VALUES, brightness, 0.44 + 0.12 * threshold);
+        let ink = NEUTRAL_INKS.len() + (sector * SATURATIONS.len() + sat) * VALUES.len() + val;
+        Cell {
+            glyph,
             ink: ink as u8,
         }
     }

@@ -1,5 +1,6 @@
 ---
 title: "Trash"
+manifoldScene: "trash"
 world: "their-world"
 order: 12
 firstLine: "Always, they say culture flows like a river, Where they savor each glistening drop, Reflecting the world's countless tales, crystalline and translucent."

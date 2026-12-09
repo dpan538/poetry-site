@@ -431,5 +431,95 @@
       "credit": "Original procedural Rust scene for Candle",
       "renderer": "atmospheres"
     }
+  },
+  {
+    "piece": "photo",
+    "title": "The Last Carriage",
+    "description": "A gallery visitor faces a framed railway station. Inside the picture, people wave goodbye as the train pulls away, leaving the platforms empty.",
+    "original": {
+      "credit": "Original procedural Rust scene for Photo",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "trash",
+    "title": "Caught in the Current",
+    "description": "A scrap of crimson plastic flicks its tail like a fish. The current presses it against a net and carries it past a wooden post.",
+    "original": {
+      "credit": "Original procedural Rust scene for Trash",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "telecine",
+    "title": "The Alley Draws Near",
+    "description": "A single cat watches the camera approach. Its eyes shift as a dolly zoom brings the blurred lights of the alley up behind it.",
+    "original": {
+      "credit": "Original procedural Rust scene for Telecine",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "roaring",
+    "title": "Thirteen Floors Above Essex Street",
+    "description": "A window opens in an unlit room. Thirteen floors below, a line inches toward a bar as headlights pass under neon signs.",
+    "original": {
+      "credit": "Original procedural Rust scene for Roaring",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "side",
+    "title": "Under the Posters",
+    "description": "Concert posters curl away from a white wall. Red letters appear between the scraps until the invitation reads “JOIN US!!”",
+    "original": {
+      "credit": "Original procedural Rust scene for Side",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "unworthy",
+    "title": "Three Questions",
+    "description": "A typewriter taps out three questions about worth. The carriage returns twice before the last line appears, “Should I even care?”",
+    "original": {
+      "credit": "Original procedural Rust scene for Unworthy",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "traces-of-healing",
+    "title": "Through the Cracks",
+    "description": "Grass pushes through a widening crack in the ground. Leaves unfurl, buds open and the stems bend together in the wind.",
+    "original": {
+      "credit": "Original procedural Rust scene for Traces Of Healing",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "room",
+    "title": "The Next Tenant",
+    "description": "One dorm room opens into another. The bed and window are familiar, but tablets, a train ticket and a pencil have taken the place of cups and bottle caps.",
+    "original": {
+      "credit": "Original procedural Rust scene for Room",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "green-tea",
+    "title": "After Chapter Fourteen",
+    "description": "Beside an open book and a slice of strawberry cake, leaves settle to the bottom of a glass cup as the tea deepens in color.",
+    "original": {
+      "credit": "Original procedural Rust scene for Green Tea",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "pockets",
+    "title": "Before Sunset",
+    "description": "In the park, a child picks a white flower and hands it to a friend, who slips it into a coat pocket before sunset.",
+    "original": {
+      "credit": "Original procedural Rust scene for Pockets",
+      "renderer": "atmospheres"
+    }
   }
 ]

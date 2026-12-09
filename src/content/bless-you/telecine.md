@@ -1,5 +1,6 @@
 ---
 title: "Telecine"
+manifoldScene: "telecine"
 world: "bless-you"
 order: 5
 firstLine: "The shape formed by a group of cats — can tell you the dog's name."

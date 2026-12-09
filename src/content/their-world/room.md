@@ -1,5 +1,6 @@
 ---
 title: "Room"
+manifoldScene: "room"
 world: "their-world"
 order: 19
 firstLine: "March, three months, another, and after."

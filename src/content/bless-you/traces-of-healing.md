@@ -1,5 +1,6 @@
 ---
 title: "Traces Of Healing"
+manifoldScene: "traces-of-healing"
 world: "bless-you"
 order: 25
 firstLine: "The statuette lies askew in the grass, The cracks in the road mended with black rubber, Forcing plants to surrender all their colors, Leaving only the yellow of the aftermath."

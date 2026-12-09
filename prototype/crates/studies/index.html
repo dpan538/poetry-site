@@ -11,14 +11,14 @@ function setBatch(all){
   batch=all.some(item=>item.batch===requested)?requested:(all.find(item=>'#'+item.id===location.hash)?.batch??'');
   items=all.filter(item=>(item.batch??'')===batch);
   if(!batch)return;
-  const fourth=batch==='fourth';
-  const title=fourth?items.length+' 首诗动画样片':'八首诗动画样片';
+  const fourth=batch==='fourth',sixth=batch==='sixth';
+  const title=fourth||sixth?items.length+' 首诗动画样片':'八首诗动画样片';
   document.documentElement.lang='zh-CN';
   document.title='MANIFOLD · '+title;
-  $('#batch-label').textContent=fourth?'MANIFOLD · 第四批':'MANIFOLD · 第三批';
+  $('#batch-label').textContent=sixth?'MANIFOLD · 第六批':fourth?'MANIFOLD · 第四批':'MANIFOLD · 第三批';
   $('#batch-title').textContent=title;
   $('#batch-intro').textContent='选择一首诗播放，或拖动时间轴看细节。';
-  $('#batch-status').textContent=fourth?'第四批本地样片。':'第三批本地样片。';
+  $('#batch-status').textContent=sixth?'第六批本地样片。':fourth?'第四批本地样片。':'第三批本地样片。';
   $('#scenes').setAttribute('aria-label',title);
   $('#time').setAttribute('aria-label','动画时间');
 }
@@ -52,7 +52,7 @@ function toggleFromButton(){
   }else toggle(!playing);
   display();
 }
-function select(i){if(i===selected)return;selected=i;player?.free();const it=items[i];player=new SceneStudy($('#scene'),it.kind,innerWidth<=700);window.currentStudy=player;renderedWidth=$('figure').getBoundingClientRect().width;renderedDpr=devicePixelRatio;$('#title').textContent=label(it,i);$('#quote').textContent='“'+it.quote+'”';$('#motion').textContent=it.motion;$('#scene').setAttribute('aria-label',it.scene);$('#scenes').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#palette').replaceChildren(...player.palette().split(';').map(c=>{const e=document.createElement('i');e.style.background=c;return e;}));player.atlas($('#atlas'));history.replaceState(null,'','#'+it.id);const t=it.moment,button=$('#moment');button.hidden=t==null;if(t!=null){button.textContent='跳到 '+t+' 秒';button.onclick=()=>{toggle(false);player.seek(t);display()};}
+function select(i){if(i===selected)return;selected=i;player?.free();const it=items[i];const args=[$('#scene'),it.kind,it.batch==='sixth'?$('figure').clientWidth<510:innerWidth<=700];player=it.repeat?SceneStudy.new_looping(...args):new SceneStudy(...args);$('.method').textContent=it.batch==='sixth'?player.columns()+' × '+player.rows()+' · 24 fps':'Rust → character field → glyph atlas → Canvas · 15 fps';window.currentStudy=player;renderedWidth=$('figure').getBoundingClientRect().width;renderedDpr=devicePixelRatio;$('#title').textContent=label(it,i);$('#quote').textContent='“'+it.quote+'”';$('#motion').textContent=it.motion;$('#scene').setAttribute('aria-label',it.scene);$('#scenes').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));$('#palette').replaceChildren(...player.palette().split(';').map(c=>{const e=document.createElement('i');e.style.background=c;return e;}));player.atlas($('#atlas'));history.replaceState(null,'','#'+it.id);const t=it.moment,button=$('#moment');button.hidden=t==null;if(t!=null){button.textContent='跳到 '+t+' 秒';button.onclick=()=>{toggle(false);player.seek(t);display()};}
 if(media.matches){player.seek(still(it));toggle(false)}else toggle(true);display();}
 function fitCanvas(){if(!player)return;const width=$('figure').getBoundingClientRect().width;if(Math.abs(width-renderedWidth)<.5&&devicePixelRatio===renderedDpr)return;clearTimeout(resizeTask);resizeTask=setTimeout(()=>{const i=selected,t=player.elapsed(),resume=playing;selected=-1;select(i);player.pause();player.seek(t);toggle(resume&&!media.matches);display();},100);}
 addEventListener('resize',fitCanvas);const sizeObserver=new ResizeObserver(fitCanvas);sizeObserver.observe($('figure'));
