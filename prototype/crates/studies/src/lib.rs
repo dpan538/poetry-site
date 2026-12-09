@@ -1,4 +1,7 @@
 mod glyph;
+#[cfg(test)]
+#[path = "../plate_sources.rs"]
+mod plate_sources;
 mod scene;
 
 use glyph::{CHARS, Cell, Encoder};
@@ -137,7 +140,12 @@ struct Renderer {
     dots: Option<DotBuffer>,
 }
 impl Renderer {
-    fn new(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
+    fn new(
+        canvas: HtmlCanvasElement,
+        kind: u8,
+        narrow: bool,
+        pixels: &[u8],
+    ) -> Result<Self, JsValue> {
         let sixth_batch = scene::is_sixth_batch(kind);
         let (cols, rows) = match (kind, narrow) {
             (scene::SHADOW, true) => (68, 40),
@@ -164,7 +172,7 @@ impl Renderer {
             (_, true) => (136, 80),
             (_, false) => (255, 150),
         };
-        let scene = Scene::new(kind, cols, rows);
+        let scene = Scene::new(kind, cols, rows, pixels);
         let mut encoder = Encoder::new(&scene.palette, cols);
         if sixth_batch {
             encoder = encoder.with_clean_inks();
@@ -439,13 +447,24 @@ impl SceneStudy {
         canvas: HtmlCanvasElement,
         kind: u8,
         narrow: bool,
+        plate: &[u8],
         start_time: Option<f32>,
         looping: bool,
     ) -> Result<Self, JsValue> {
         if !scene::is_study(kind) {
             return Err(JsValue::from_str("Unknown study"));
         }
-        let mut renderer = Renderer::new(canvas, kind, narrow)?;
+        let expected = scene::plate_len(kind);
+        let pixels = if expected == 0 {
+            Vec::new()
+        } else {
+            miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(plate, expected)
+                .map_err(|_| JsValue::from_str("Could not decode the scene image"))?
+        };
+        if pixels.len() != expected {
+            return Err(JsValue::from_str("Invalid scene image length"));
+        }
+        let mut renderer = Renderer::new(canvas, kind, narrow, &pixels)?;
         let elapsed = start_time.unwrap_or(0.);
         renderer.entrance &= start_time.is_none();
         renderer.draw(elapsed)?;
@@ -473,11 +492,21 @@ impl SceneStudy {
 #[wasm_bindgen]
 impl SceneStudy {
     #[wasm_bindgen(constructor)]
-    pub fn new(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
-        Self::create(canvas, kind, narrow, None, false)
+    pub fn new(
+        canvas: HtmlCanvasElement,
+        kind: u8,
+        narrow: bool,
+        plate: &[u8],
+    ) -> Result<Self, JsValue> {
+        Self::create(canvas, kind, narrow, plate, None, false)
     }
-    pub fn new_looping(canvas: HtmlCanvasElement, kind: u8, narrow: bool) -> Result<Self, JsValue> {
-        Self::create(canvas, kind, narrow, None, true)
+    pub fn new_looping(
+        canvas: HtmlCanvasElement,
+        kind: u8,
+        narrow: bool,
+        plate: &[u8],
+    ) -> Result<Self, JsValue> {
+        Self::create(canvas, kind, narrow, plate, None, true)
     }
     pub fn play(&self) {
         if self.player.finished() {
@@ -596,7 +625,11 @@ fn published_kind(slug: &str) -> Option<u8> {
 
 /// Stable publication identifiers exclude the withdrawn study 03.
 #[wasm_bindgen]
-pub fn mount_atmosphere(canvas: HtmlCanvasElement, slug: &str) -> Result<SceneStudy, JsValue> {
+pub fn mount_atmosphere(
+    canvas: HtmlCanvasElement,
+    slug: &str,
+    plate: &[u8],
+) -> Result<SceneStudy, JsValue> {
     let kind = published_kind(slug)
         .ok_or_else(|| JsValue::from_str("Unknown published MANIFOLD atmosphere"))?;
     let window = web_sys::window().ok_or_else(|| JsValue::from_str("Missing window"))?;
@@ -643,8 +676,14 @@ pub fn mount_atmosphere(canvas: HtmlCanvasElement, slug: &str) -> Result<SceneSt
     } else {
         None
     };
-    let animation =
-        SceneStudy::create(canvas, kind, narrow, start_time, kind == scene::sixth::ROOM)?;
+    let animation = SceneStudy::create(
+        canvas,
+        kind,
+        narrow,
+        plate,
+        start_time,
+        kind == scene::sixth::ROOM,
+    )?;
     if !reduced {
         animation.play();
     }
@@ -662,6 +701,16 @@ mod publication_tests {
         assert_eq!(playback_time(12.25, duration, true), 0.25);
         assert_eq!(playback_time(12.25, duration, false), 12.);
         assert_eq!(playback_time(12.25, None, true), 12.25);
+    }
+
+    #[test]
+    fn published_plates_match_the_renderer_pixel_layout() {
+        let sources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("sources");
+        for source in crate::plate_sources::SOURCES {
+            let kind = published_kind(source.slug).expect("published plate");
+            let pixels = source.pixels(&sources).unwrap();
+            assert_eq!(pixels.len(), scene::plate_len(kind), "{}", source.slug);
+        }
     }
 
     #[test]
@@ -704,6 +753,11 @@ mod publication_tests {
             ("pockets", scene::sixth::POCKETS),
         ] {
             assert_eq!(published_kind(slug), Some(kind));
+            let plates = crate::plate_sources::SOURCES
+                .iter()
+                .filter(|source| source.slug == slug)
+                .count();
+            assert_eq!(plates, usize::from(scene::plate_len(kind) > 0), "{slug}");
         }
         for unknown in ["03", "withdrawn", "unknown"] {
             assert_eq!(published_kind(unknown), None);

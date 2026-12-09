@@ -52,7 +52,7 @@ pub fn fingerprint(output: &Path) -> Result<()> {
         let bytes = fs::read(&path)?;
         if matches!(
             path.extension().and_then(|s| s.to_str()),
-            Some("wasm" | "css" | "json")
+            Some("wasm" | "css" | "json" | "bin")
         ) {
             let hash = digest(&[(relative.clone(), bytes)]);
             let url = format!("/assets/immutable/{hash}/{relative}");

@@ -2,7 +2,7 @@
 #[path = "plates.rs"]
 mod plates;
 
-use super::{Color, Material, SHADOW, Sample, ellipse, gain, hash, mix, noise, smooth};
+use super::{Color, Material, Sample, ellipse, gain, hash, mix, noise, smooth};
 use std::f32::consts::TAU;
 
 pub(super) struct Artwork(Study);
@@ -13,12 +13,10 @@ enum Study {
 }
 
 impl Artwork {
-    pub(super) fn new(kind: u8, width: usize, height: usize) -> Self {
+    pub(super) fn new(kind: u8, width: usize, height: usize, pixels: &[u8]) -> Self {
         Self(match kind {
-            SHADOW => Study::Plate(plates::Plate::shadow(width, height)),
             super::CUBE => Study::Cube(CubeFrame::new(0.), width, height),
-            super::THERMOS => Study::Plate(plates::Plate::thermos(width, height)),
-            _ => Study::Plate(plates::Plate::poem(kind, width, height)),
+            _ => Study::Plate(plates::Plate::new(kind, width, height, pixels)),
         })
     }
 

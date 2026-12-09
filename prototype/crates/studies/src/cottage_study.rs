@@ -2,7 +2,6 @@
 use super::Point;
 use crate::scene::{Color, ellipse, gain, hash, luminance, mix, noise, rect, smooth};
 
-pub(super) const PLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/cottage-afternoon.rgb"));
 const WINDOWS: [[f32; 4]; 2] = [[0.275, 0.445, 0.360, 0.600], [0.428, 0.446, 0.513, 0.601]];
 
 struct Leaf {
@@ -109,11 +108,12 @@ mod tests {
 
     #[test]
     fn the_scene_continues_through_the_previous_cut_points() {
+        let pixels = crate::scene::test_plate("cottage");
         for time in [4.58, 11.28] {
             let before = Cottage::at(time - 1. / 30.);
             let after = Cottage::at(time + 1. / 30.);
             for (x, y) in [(0.525, 0.12), (0.295, 0.48), (0.495, 0.55), (0.334, 0.79)] {
-                let base = plate_pixel(PLATE, x, y);
+                let base = plate_pixel(&pixels, x, y);
                 let from = before.shade(base, x, y);
                 let to = after.shade(base, x, y);
                 assert!(from.into_iter().zip(to).all(|(a, b)| (a - b).abs() < 0.045));

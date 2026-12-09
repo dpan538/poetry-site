@@ -9,8 +9,6 @@ mod umbrella;
 use super::plate_pixels::plate_pixel;
 use super::{BORING_CLOUDS, COTTAGE, Color, Material, Sample, UMBRELLA};
 
-const TRAIN: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/boring-clouds-distance.rgb"));
-const STREET: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/umbrella-cafe.rgb"));
 type Point = [f32; 2];
 
 enum Scene {
@@ -27,11 +25,11 @@ pub(super) struct Artwork {
 }
 
 impl Artwork {
-    pub(super) fn new(kind: u8, cols: usize, rows: usize) -> Self {
-        let (plate, scene) = match kind {
-            BORING_CLOUDS => (TRAIN, Scene::Train(train::Train::at(0.))),
-            UMBRELLA => (STREET, Scene::Umbrella(umbrella::Umbrella::at(0.))),
-            COTTAGE => (cottage::PLATE, Scene::Cottage(cottage::Cottage::at(0.))),
+    pub(super) fn new(kind: u8, cols: usize, rows: usize, plate: &[u8]) -> Self {
+        let scene = match kind {
+            BORING_CLOUDS => Scene::Train(train::Train::at(0.)),
+            UMBRELLA => Scene::Umbrella(umbrella::Umbrella::at(0.)),
+            COTTAGE => Scene::Cottage(cottage::Cottage::at(0.)),
             _ => unreachable!("unknown preview kind"),
         };
         let background = (0..cols * rows)

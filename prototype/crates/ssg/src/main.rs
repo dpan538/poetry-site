@@ -1,5 +1,7 @@
 mod assets;
 mod corpus;
+#[path = "../../studies/plate_sources.rs"]
+mod plate_sources;
 mod render;
 
 use anyhow::{Context, Result, bail, ensure};
@@ -47,6 +49,7 @@ fn build(root: &Path, output: &Path, wasm: &Path) -> Result<()> {
     build_paintings(&root.join("prototype/target"), &assets.join("manifold"))?;
     build_originals(&root.join("prototype/target"), &assets.join("manifold"))?;
     build_atmospheres(&root.join("prototype/target"), &assets.join("manifold"))?;
+    build_study_plates(root, &assets.join("manifold/plates"))?;
     fs::write(
         assets.join("start.js"),
         r#"import init, { start } from './browser.js';
@@ -263,6 +266,28 @@ fn build_atmospheres(target: &Path, output: &Path) -> Result<()> {
         .context("Compile atmospheric MANIFOLD WASM first")
 }
 
+fn plate_filename(slug: &str) -> String {
+    format!("{slug}-plate.bin")
+}
+
+fn study_plate(slug: &str) -> Option<String> {
+    plate_sources::SOURCES
+        .iter()
+        .find(|source| source.slug == slug)
+        .map(|source| plate_filename(source.slug))
+}
+
+fn build_study_plates(root: &Path, output: &Path) -> Result<()> {
+    fs::create_dir_all(output)?;
+    let sources = root.join("prototype/crates/studies/sources");
+    for source in plate_sources::SOURCES {
+        let pixels = source.pixels(&sources).with_context(|| source.slug)?;
+        let compressed = miniz_oxide::deflate::compress_to_vec_zlib(&pixels, 6);
+        fs::write(output.join(plate_filename(source.slug)), compressed)?;
+    }
+    Ok(())
+}
+
 fn serve_originals(root: &Path, port: u16) -> Result<()> {
     let target = root.join("prototype/target");
     let output = target.join("original-manifold");
@@ -284,13 +309,17 @@ fn main() -> Result<()> {
     let command = args.next().unwrap_or_else(|| "build".into());
     if command == "studies" {
         let output = root.join("prototype/target/scene-studies");
+        let source = root.join("prototype/crates/studies");
         fs::create_dir_all(&output)?;
-        for file in ["index.html", "studies.json"] {
-            fs::copy(
-                root.join("prototype/crates/studies").join(file),
-                output.join(file),
-            )?;
+        build_study_plates(&root, &output.join("plates"))?;
+        let mut studies: Vec<serde_json::Value> =
+            serde_json::from_slice(&fs::read(source.join("studies.json"))?)?;
+        for study in &mut studies {
+            if let Some(filename) = study["id"].as_str().and_then(study_plate) {
+                study["plate"] = serde_json::json!(format!("./plates/{filename}"));
+            }
         }
+        fs::write(output.join("studies.json"), serde_json::to_vec(&studies)?)?;
         Bindgen::new()
             .web(true)?
             .input_path(
@@ -307,7 +336,7 @@ fn main() -> Result<()> {
             .as_millis()
             .to_string();
         let html =
-            fs::read_to_string(output.join("index.html"))?.replace("__STUDY_BUILD__", &revision);
+            fs::read_to_string(source.join("index.html"))?.replace("__STUDY_BUILD__", &revision);
         fs::write(output.join("index.html"), html)?;
         fs::write(
             output.join("build.json"),

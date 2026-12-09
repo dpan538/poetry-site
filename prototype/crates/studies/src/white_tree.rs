@@ -5,8 +5,6 @@ use crate::scene::{Color, gain, luminance, mix, noise, smooth};
 mod debris;
 use debris::Debris;
 
-pub(super) const TRUNK_PLATE: &[u8] =
-    include_bytes!(concat!(env!("OUT_DIR"), "/white-tree-trunk.rgb"));
 const ROOT: [f32; 2] = [0.625, 0.494];
 const ROOT_RADIUS: f32 = 0.012;
 const ASPECT: f32 = 1.7;

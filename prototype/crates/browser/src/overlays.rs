@@ -289,6 +289,8 @@ fn desktop_tabs() {
 
 #[wasm_bindgen(module = "/manifold_player.js")]
 extern "C" {
+    #[wasm_bindgen(js_name = preloadManifold)]
+    fn preload_scene(dialog: &HtmlDialogElement);
     #[wasm_bindgen(js_name = playManifold)]
     fn play_scene(dialog: &HtmlDialogElement);
     #[wasm_bindgen(js_name = stopManifold)]
@@ -324,7 +326,10 @@ fn manifold() {
         );
         move || {
             let _ = dialog.remove_attribute("data-scene-error");
-            html(&playback).set_hidden(media.as_ref().is_some_and(|m| m.matches()));
+            html(&playback).set_hidden(
+                !dialog.has_attribute("data-scene-ready")
+                    || media.as_ref().is_some_and(|m| m.matches()),
+            );
             set(&playback, "aria-label", "Pause animation");
             let _ = playback.remove_attribute("data-paused");
             playing.set(true);
@@ -371,6 +376,9 @@ fn manifold() {
             {
                 return;
             }
+            // A fragment navigation can focus the first button even without
+            // user input. Tab from the dialog still reaches Close first.
+            focus(&dialog);
             *opener.borrow_mut() = trigger;
             let _ = dialog.remove_attribute("data-scene-ready");
             if let Some(compose) = &quote {
@@ -381,6 +389,10 @@ fn manifold() {
         }
     });
     for button in all("[data-manifold-open]") {
+        for event in ["pointerenter", "focus"] {
+            let dialog = dialog.clone();
+            on(button.as_ref(), event, move |_| preload_scene(&dialog));
+        }
         let (show, button) = (show.clone(), button.clone());
         on(button.clone().as_ref(), "click", move |_| {
             show(Some(button.clone()))
@@ -470,9 +482,7 @@ fn manifold() {
                 return;
             }
             start();
-            if let Some(close) = query(".manifold-close") {
-                focus(&close);
-            }
+            focus(&dialog);
         });
     }
     if let Some(media) = media {

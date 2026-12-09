@@ -5,16 +5,12 @@ use super::super::{
     Color, Material, Sample, ellipse, gain, line, mix, noise, polygon, rect, smooth,
 };
 
-use crate::scene::plate_pixels::{plate_pixel, rgba};
+use crate::scene::plate_pixels::{BOTTLE_SIZE, PHOTO_LEN, plate_pixel, rgba};
+use crate::scene::{SHADOW, THERMOS};
 
 #[path = "poem_plates.rs"]
 mod poem_plates;
 
-const SHADOW: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/shadow-landing.rgb"));
-const TABLE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/thermos-table.rgb"));
-const BOTTLE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/thermos-bottle.rgba"));
-const BOTTLE_W: usize = 80;
-const BOTTLE_H: usize = 241;
 const ASPECT: f32 = 1.7;
 const MUG_MOUTH: [f32; 2] = [0.558, 0.575];
 const BOTTLE_ANCHOR: [f32; 2] = [0.610, 0.620];
@@ -33,26 +29,20 @@ enum Motion {
 
 pub(super) struct Plate {
     base: Vec<Color>,
+    sprite: Vec<u8>,
     width: usize,
     height: usize,
     motion: Motion,
 }
 
 impl Plate {
-    pub(super) fn shadow(width: usize, height: usize) -> Self {
-        Self::new(SHADOW, width, height, Motion::Shadow(Shadow::at(0.)))
-    }
-
-    pub(super) fn thermos(width: usize, height: usize) -> Self {
-        Self::new(TABLE, width, height, Motion::Thermos(Thermos::at(0.)))
-    }
-
-    pub(super) fn poem(kind: u8, width: usize, height: usize) -> Self {
-        let (source, poem) = poem_plates::Poem::new(kind, width, height);
-        Self::new(source, width, height, Motion::Poem(poem))
-    }
-
-    fn new(source: &[u8], width: usize, height: usize, motion: Motion) -> Self {
+    pub(super) fn new(kind: u8, width: usize, height: usize, pixels: &[u8]) -> Self {
+        let (source, overlay) = pixels.split_at(PHOTO_LEN);
+        let motion = match kind {
+            SHADOW => Motion::Shadow(Shadow::at(0.)),
+            THERMOS => Motion::Thermos(Thermos::at(0.)),
+            _ => Motion::Poem(poem_plates::Poem::new(kind, width, height)),
+        };
         let mural = matches!(motion, Motion::Poem(poem_plates::Poem::DancingChildren(_)));
         let mut base = Vec::with_capacity(width * height);
         for y in 0..height {
@@ -63,7 +53,7 @@ impl Plate {
                     let v = (y as f32 + oy) / height as f32;
                     let mut pixel = plate_pixel(source, u, v);
                     if mural {
-                        pixel = poem_plates::mural_on_facade(pixel, u, v);
+                        pixel = poem_plates::mural_on_facade(overlay, pixel, u, v);
                     }
                     for i in 0..3 {
                         color[i] += pixel[i] * 0.25;
@@ -84,6 +74,7 @@ impl Plate {
         }
         Self {
             base,
+            sprite: if mural { Vec::new() } else { overlay.to_vec() },
             width,
             height,
             motion,
@@ -104,8 +95,10 @@ impl Plate {
         let v = (y as f32 + 0.5) / self.height as f32;
         let radiance = match &self.motion {
             Motion::Shadow(frame) => frame.shade(color, u, v),
-            Motion::Thermos(frame) => frame.shade(color, u, v, self.width, self.height),
-            Motion::Poem(frame) => frame.shade(color, u, v),
+            Motion::Thermos(frame) => {
+                frame.shade(color, u, v, self.width, self.height, &self.sprite)
+            }
+            Motion::Poem(frame) => frame.shade(color, u, v, &self.sprite),
         };
         let mut sample = Sample::new(radiance, Material::Solid);
         sample.floor = 0.035;
@@ -245,7 +238,7 @@ impl Thermos {
         }
     }
 
-    fn shade(&self, base: Color, x: f32, y: f32, cols: usize, rows: usize) -> Color {
+    fn shade(&self, base: Color, x: f32, y: f32, cols: usize, rows: usize, sprite: &[u8]) -> Color {
         let mut color = self.rain(base, x, y);
         let ground_shadow = ellipse(x, y, [0.310 + 0.026 * self.height, 0.828], [0.112, 0.047]);
         color = gain(color, 1. - ground_shadow * (0.43 - 0.23 * self.height));
@@ -276,7 +269,7 @@ impl Thermos {
             );
         }
 
-        let bottle = self.bottle(color, x, y, cols, rows);
+        let bottle = self.bottle(color, x, y, cols, rows, sprite);
         self.water_stream(bottle, x, y, cols, rows)
     }
 
@@ -330,7 +323,15 @@ impl Thermos {
         mix(base, [0.62, 0.83, 0.96], amount * 0.24)
     }
 
-    fn bottle(&self, background: Color, x: f32, y: f32, cols: usize, rows: usize) -> Color {
+    fn bottle(
+        &self,
+        background: Color,
+        x: f32,
+        y: f32,
+        cols: usize,
+        rows: usize,
+        sprite: &[u8],
+    ) -> Color {
         if (x - self.pivot[0]).abs() > 0.225 || (y - self.pivot[1]).abs() > 0.38 {
             return background;
         }
@@ -340,7 +341,7 @@ impl Thermos {
             let py = y + oy / rows as f32 - self.pivot[1];
             let u = (self.cos * px + self.sin * py) / BOTTLE_WIDTH + BOTTLE_ANCHOR[0];
             let v = (-self.sin * px + self.cos * py) / BOTTLE_HEIGHT + BOTTLE_ANCHOR[1];
-            let sample = sprite_pixel(u, v, background);
+            let sample = sprite_pixel(sprite, u, v, background);
             for i in 0..3 {
                 result[i] += sample[i] * 0.25;
             }
@@ -353,8 +354,8 @@ fn pour_flow(time: f32) -> f32 {
     smooth(POUR_START, POUR_START + 0.24, time) * (1. - smooth(POUR_END - 0.36, POUR_END, time))
 }
 
-fn sprite_pixel(u: f32, v: f32, background: Color) -> Color {
-    let Some((rgb, alpha)) = rgba(BOTTLE, BOTTLE_W, BOTTLE_H, u, v) else {
+fn sprite_pixel(sprite: &[u8], u: f32, v: f32, background: Color) -> Color {
+    let Some((rgb, alpha)) = rgba(sprite, BOTTLE_SIZE.0, BOTTLE_SIZE.1, u, v) else {
         return background;
     };
     let mut paint = rgb.map(|channel| channel.powf(0.83));

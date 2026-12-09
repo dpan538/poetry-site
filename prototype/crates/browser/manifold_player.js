@@ -1,81 +1,145 @@
 const active = new WeakMap();
+const modules = new Map();
 const moduleRetries = new Map();
-let paintingModule;
-let originalModule;
-let atmosphereModule;
+const renderers = new Map();
+const plates = new Map();
+const emptyPlate = new Uint8Array();
 
-// wasm-bindgen emits this module inside assets/snippets/<crate>/.
-// Resolve every scene inside the same immutable asset bundle as the reader.
+// wasm-bindgen places this file two directories below the shared asset bundle.
 const sceneAsset = path => new URL(`../../manifold/${path}`, import.meta.url).href;
+const wasmAssets = {
+    atmospheres: sceneAsset("atmospheres_bg.wasm"),
+    originals: sceneAsset("originals_bg.wasm"),
+    paintings: sceneAsset("paintings_bg.wasm"),
+};
 
-async function importScene(path) {
+const retryDelay = () => new Promise(resolve => setTimeout(resolve, 180));
+
+// Dynamic imports cannot be aborted. Fence a late response off and use a
+// distinct URL on retry so the browser cannot reuse a rejected module.
+async function importWithTimeout(url) {
+    let timer;
+    try {
+        return await Promise.race([
+            import(url),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error("Scene module timed out")), 10000);
+            }),
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function importScene(path) {
+    if (!modules.has(path)) {
+        modules.set(path, (async () => {
+            for (let attempt = 0; ; attempt++) {
+                const retry = moduleRetries.get(path) ?? 0;
+                try {
+                    return await importWithTimeout(retry ? `${path}?retry=${retry}` : path);
+                } catch (error) {
+                    moduleRetries.set(path, retry + 1);
+                    if (attempt === 1) throw error;
+                    await retryDelay();
+                }
+            }
+        })().catch(error => {
+            modules.delete(path);
+            throw error;
+        }));
+    }
+    return modules.get(path);
+}
+
+async function fetchScene(path, decode) {
     for (let attempt = 0; ; attempt++) {
-        const retry = moduleRetries.get(path) ?? 0;
+        const controller = new AbortController();
+        // Keep the timeout active through the response body, not just headers.
+        const timer = setTimeout(() => controller.abort(), 12000);
         try {
-            return await import(retry ? `${path}?retry=${retry}` : path);
+            const response = await fetch(path, {
+                cache: attempt ? "reload" : "default",
+                signal: controller.signal,
+            });
+            if (!response.ok) throw new Error(`Scene asset unavailable: ${path}`);
+            return await decode(response);
         } catch (error) {
-            moduleRetries.set(path, retry + 1);
-            if (attempt === 1) throw error;
-            await new Promise(resolve => setTimeout(resolve, 180));
+            if (attempt) throw error;
+            await retryDelay();
+        } finally {
+            clearTimeout(timer);
         }
     }
 }
 
-function loadPaintings() {
-    return paintingModule ??= importScene(sceneAsset("paintings.js")).then(async (paintings) => {
-        const path = sceneAsset("paintings_bg.wasm");
-        let response = await fetch(path).catch(() => null);
-        if (!response?.ok) {
-            await new Promise(resolve => setTimeout(resolve, 180));
-            response = await fetch(path, { cache: "reload" });
-        }
-        if (!response.ok) throw new Error("Painting renderer unavailable");
-        await paintings.default({ module_or_path: response });
-        return paintings;
-    }).catch((error) => {
-        paintingModule = undefined;
-        throw error;
-    });
+async function compileRenderer(response) {
+    if (WebAssembly.compileStreaming && response.headers.get("Content-Type") === "application/wasm") {
+        return WebAssembly.compileStreaming(response);
+    }
+    return WebAssembly.compile(await response.arrayBuffer());
 }
 
-function loadOriginals() {
-    return originalModule ??= importScene(sceneAsset("originals.js")).then(async (originals) => {
-        const path = sceneAsset("originals_bg.wasm");
-        let response = await fetch(path).catch(() => null);
-        if (!response?.ok) {
-            await new Promise(resolve => setTimeout(resolve, 180));
-            response = await fetch(path, { cache: "reload" });
-        }
-        if (!response.ok) throw new Error("Original renderer unavailable");
-        await originals.default({ module_or_path: response });
-        return originals;
-    }).catch((error) => {
-        originalModule = undefined;
-        throw error;
-    });
+function loadRenderer(name) {
+    if (!renderers.has(name)) {
+        renderers.set(name, Promise.all([
+            importScene(sceneAsset(`${name}.js`)),
+            fetchScene(wasmAssets[name], compileRenderer),
+        ]).then(async ([module, compiled]) => {
+            await module.default({ module_or_path: compiled });
+            return module;
+        }).catch(error => {
+            renderers.delete(name);
+            throw error;
+        }));
+    }
+    return renderers.get(name);
 }
 
-function loadAtmospheres() {
-    return atmosphereModule ??= importScene(sceneAsset("atmospheres.js")).then(async (module) => {
-        const path = sceneAsset("atmospheres_bg.wasm");
-        let response = await fetch(path).catch(() => null);
-        if (!response?.ok) {
-            await new Promise(resolve => setTimeout(resolve, 180));
-            response = await fetch(path, { cache: "reload" });
-        }
-        if (!response.ok) throw new Error("Atmospheric renderer unavailable");
-        await module.default({ module_or_path: response });
-        return module;
-    }).catch(error => {
-        atmosphereModule = undefined;
-        throw error;
-    });
+function loadPlate(path) {
+    if (!path) return emptyPlate;
+    if (!plates.has(path)) {
+        plates.set(path, fetchScene(path, response => response.arrayBuffer())
+            .then(bytes => new Uint8Array(bytes))
+            .catch(error => {
+                plates.delete(path);
+                throw error;
+            }));
+    }
+    return plates.get(path);
 }
 
-function mountAtmosphere(module, dialog) {
+function sceneRenderer(dialog) {
+    if (dialog.hasAttribute("data-atmosphere")) return "atmospheres";
+    if (dialog.hasAttribute("data-original")) return "originals";
+    if (dialog.hasAttribute("data-painting")) return "paintings";
+}
+
+function loadScene(dialog, renderer) {
+    if (renderer) {
+        return Promise.all([loadRenderer(renderer), loadPlate(dialog.dataset.scenePlate)]);
+    }
+    return Promise.all([
+        importScene(sceneAsset("mount.js")),
+        importScene(sceneAsset(`pieces/${dialog.dataset.piece}.js`)),
+    ]);
+}
+
+export function preloadManifold(dialog) {
+    loadScene(dialog, sceneRenderer(dialog)).catch(() => {});
+}
+
+// On a direct link the reader and the requested scene can load concurrently.
+// Normal reading never downloads a scene until the reader shows intent.
+if (location.hash === "#manifold") {
+    const dialog = document.querySelector("dialog#manifold");
+    if (dialog) preloadManifold(dialog);
+}
+
+function mountAtmosphere(module, dialog, plate) {
     const canvas = dialog.querySelector("canvas");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let animation = module.mount_atmosphere(canvas, dialog.dataset.piece);
+    let animation = module.mount_atmosphere(canvas, dialog.dataset.piece, plate);
     let width = canvas.clientWidth, dpr = devicePixelRatio, resizeTask;
     const duration = animation.duration();
     const completion = duration == null || reduced.matches ? null : setInterval(() => {
@@ -89,7 +153,7 @@ function mountAtmosphere(module, dialog) {
         resizeTask = setTimeout(() => {
             const time = animation.elapsed();
             animation.free();
-            animation = module.mount_atmosphere(canvas, dialog.dataset.piece);
+            animation = module.mount_atmosphere(canvas, dialog.dataset.piece, plate);
             animation.seek(time);
             if (document.hidden || reduced.matches) animation.pause();
             width = canvas.clientWidth;
@@ -119,48 +183,42 @@ export async function playManifold(dialog) {
     stopManifold(dialog);
     const playback = {};
     active.set(dialog, playback);
+    const renderer = sceneRenderer(dialog);
+    const isCurrent = () => dialog.open && !dialog.hasAttribute("data-closing") && active.get(dialog) === playback;
+    const control = dialog.querySelector("[data-manifold-playback]");
     try {
-        if (dialog.hasAttribute("data-atmosphere")) {
-            const module = await loadAtmospheres();
-            if (!dialog.open || active.get(dialog) !== playback) return;
-            playback.unmount = mountAtmosphere(module, dialog);
-            dialog.setAttribute("data-scene-ready", "");
-            return;
-        }
-        if (dialog.hasAttribute("data-original")) {
-            const originals = await loadOriginals();
-            if (!dialog.open || active.get(dialog) !== playback) return;
+        const [module, scene] = await loadScene(dialog, renderer);
+        if (!isCurrent()) return;
 
-            const animation = originals.mount_original(dialog.querySelector("canvas"), dialog.dataset.piece);
-            playback.unmount = () => animation.free();
-            dialog.setAttribute("data-scene-ready", "");
-            return;
-        }
-        if (dialog.hasAttribute("data-painting")) {
-            const paintings = await loadPaintings();
-            if (!dialog.open || active.get(dialog) !== playback) return;
-
-            const animation = paintings.mount_painting(dialog.querySelector("canvas"), dialog.dataset.piece);
-            playback.unmount = () => animation.free();
-            dialog.setAttribute("data-scene-ready", "");
-            return;
-        }
-        const [player, piece] = await Promise.all([
-            importScene(sceneAsset("mount.js")),
-            importScene(sceneAsset(`pieces/${dialog.dataset.piece}.js`)),
-        ]);
-        if (!dialog.open || active.get(dialog) !== playback) return;
-
-        const { cols, rows, cell = 2 } = piece.meta;
         const canvas = dialog.querySelector("canvas");
-        canvas.parentElement.style.setProperty("--scene-ratio", `${cols} / ${rows * cell}`);
-        playback.unmount = player.mount(canvas, piece);
+        switch (renderer) {
+            case "atmospheres":
+                playback.unmount = mountAtmosphere(module, dialog, scene);
+                break;
+            case "originals": {
+                const animation = module.mount_original(canvas, dialog.dataset.piece);
+                playback.unmount = () => animation.free();
+                break;
+            }
+            case "paintings": {
+                const animation = module.mount_painting(canvas, dialog.dataset.piece);
+                playback.unmount = () => animation.free();
+                break;
+            }
+            default: {
+                const { cols, rows, cell = 2 } = scene.meta;
+                canvas.parentElement.style.setProperty("--scene-ratio", `${cols} / ${rows * cell}`);
+                playback.unmount = module.mount(canvas, scene);
+            }
+        }
         dialog.setAttribute("data-scene-ready", "");
+        control.hidden = matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch (error) {
-        if (dialog.open && active.get(dialog) === playback) {
+        if (isCurrent()) {
+            plates.delete(dialog.dataset.scenePlate);
             dialog.setAttribute("data-scene-error", "");
             dialog.removeAttribute("data-scene-ready");
-            dialog.querySelector("[data-manifold-playback]").hidden = true;
+            control.hidden = true;
             console.warn("Could not load the Manifold scene", error);
         }
     }

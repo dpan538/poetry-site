@@ -60,6 +60,31 @@ pub fn duration(kind: u8) -> Option<f32> {
         _ => additional_studies::duration(kind),
     }
 }
+
+pub fn plate_len(kind: u8) -> usize {
+    use plate_pixels::{BOTTLE_SIZE, FEATHER_SIZE, PHOTO_LEN};
+    match kind {
+        THERMOS => PHOTO_LEN + BOTTLE_SIZE.0 * BOTTLE_SIZE.1 * 4,
+        FEATHER => PHOTO_LEN + FEATHER_SIZE.0 * FEATHER_SIZE.1 * 4,
+        DANCING_CHILDREN => PHOTO_LEN * 2,
+        SHADOW | MANIFESTO | WHITE_TREE | BLACK_PAINT | BORING_CLOUDS | UMBRELLA | COTTAGE => {
+            PHOTO_LEN
+        }
+        _ => 0,
+    }
+}
+
+#[cfg(test)]
+fn test_plate(slug: &str) -> Vec<u8> {
+    let sources = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("sources");
+    crate::plate_sources::SOURCES
+        .iter()
+        .find(|source| source.slug == slug)
+        .unwrap()
+        .pixels(&sources)
+        .unwrap()
+}
+
 const SHRINE_AXIS: f32 = 0.535;
 const GATE_TOP: f32 = 0.430;
 const GATE_HEIGHT: f32 = 0.52;
@@ -218,7 +243,8 @@ enum Artwork {
     Sixth(sixth::Artwork),
 }
 impl Scene {
-    pub fn new(kind: u8, cols: usize, rows: usize) -> Self {
+    pub fn new(kind: u8, cols: usize, rows: usize, pixels: &[u8]) -> Self {
+        debug_assert_eq!(pixels.len(), plate_len(kind));
         let colors: &[u32] = match kind {
             0 => &[
                 0x101824, 0x243249, 0x3A4C61, 0x5B6B7D, 0x8896A3, 0x302C24, 0x484C3F, 0x6B745B,
@@ -323,10 +349,10 @@ impl Scene {
             palette,
             artwork: match kind {
                 SHADOW..=BLACK_PAINT => {
-                    Artwork::ThirdBatch(third_batch::Artwork::new(kind, cols, rows))
+                    Artwork::ThirdBatch(third_batch::Artwork::new(kind, cols, rows, pixels))
                 }
                 BORING_CLOUDS..=COTTAGE => {
-                    Artwork::FourthBatch(fourth_batch::Artwork::new(kind, cols, rows))
+                    Artwork::FourthBatch(fourth_batch::Artwork::new(kind, cols, rows, pixels))
                 }
                 COIN..=CANDLE => {
                     Artwork::Additional(additional_studies::Artwork::new(kind, cols, rows))
@@ -538,7 +564,7 @@ mod tests {
     }
     #[test]
     fn pool_stays_blue_with_local_pink_beads_and_unchanged_arcade() {
-        let mut scene = Scene::new(4, 170, 100);
+        let mut scene = Scene::new(4, 170, 100, &[]);
         let mut wall = Vec::new();
         for time in [0., 12., 24., 48., 72.] {
             scene.prepare(time);
@@ -575,7 +601,7 @@ mod tests {
     #[test]
     fn scene_time_is_continuous_beyond_the_review_window() {
         for kind in [0, 1, 3, 4, 5] {
-            let mut s = Scene::new(kind, 102, 60);
+            let mut s = Scene::new(kind, 102, 60, &[]);
             let mut fingerprints = Vec::new();
             for t in [2., 12., 25., 45., 65.] {
                 s.prepare(t);
@@ -608,7 +634,7 @@ mod tests {
             (1, vec![(40, 49), (63, 46), (86, 48)]),
             (5, vec![(46, 86), (63, 86)]),
         ] {
-            let mut s = Scene::new(kind, 102, 100);
+            let mut s = Scene::new(kind, 102, 100, &[]);
             s.prepare(3.);
             let first = points
                 .iter()

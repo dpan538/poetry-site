@@ -552,6 +552,8 @@ name = "daipan-site"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "image",
+ "miniz_oxide 0.8.9",
  "serde",
  "serde_json",
  "serde_yaml",
@@ -565,6 +567,7 @@ name = "daipan-studies"
 version = "0.1.0"
 dependencies = [
  "image",
+ "miniz_oxide 0.8.9",
  "wasm-bindgen",
  "web-sys",
 ]

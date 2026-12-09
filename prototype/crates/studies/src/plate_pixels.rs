@@ -1,5 +1,9 @@
 use super::Color;
 
+pub(super) const PHOTO_LEN: usize = 340 * 200 * 3;
+pub(super) const BOTTLE_SIZE: (usize, usize) = (80, 241);
+pub(super) const FEATHER_SIZE: (usize, usize) = (128, 76);
+
 pub(super) fn plate_pixel(source: &[u8], u: f32, v: f32) -> Color {
     let x = ((u * 340.) as usize).min(339);
     let y = ((v * 200.) as usize).min(199);

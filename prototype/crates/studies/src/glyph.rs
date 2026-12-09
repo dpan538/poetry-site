@@ -323,7 +323,7 @@ mod tests {
     #[test]
     fn neutral_inputs_remain_neutral_in_every_scene_palette() {
         for kind in [0, 1, 3, 4, 5] {
-            let scene = crate::scene::Scene::new(kind, 102, 60);
+            let scene = crate::scene::Scene::new(kind, 102, 60, &[]);
             let mut encoder = Encoder::new(&scene.palette, 102);
             let mut inks = std::collections::BTreeSet::new();
             for x in 0..128 {

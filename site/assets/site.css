@@ -400,6 +400,7 @@ body:has(#manifold[open]) { overflow: hidden; }
   outline: 2px solid var(--manifold-hover, var(--highlight-text));
   outline-offset: 4px;
 }
+.manifold:focus { outline: none; }
 .manifold-center { width: min(954px, 68.4vw, 142dvh); margin: 0; text-align: center; }
 .manifold-plate {
   position: relative;
@@ -407,9 +408,23 @@ body:has(#manifold[open]) { overflow: hidden; }
   overflow: hidden;
   background: #050505;
   outline: 1px solid var(--manifold-edge);
-  opacity: 0;
 }
-.manifold[data-scene-ready] .manifold-plate { animation: manifold-enter .52s ease-out both; }
+.manifold-loading { display: none; }
+.manifold:not([data-scene-ready]) canvas { visibility: hidden; }
+.manifold:not([data-scene-ready], [data-scene-error]) .manifold-plate {
+  background: transparent;
+  outline: none;
+}
+.manifold:not([data-scene-ready], [data-scene-error]) .manifold-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 1rem var(--reader-face, Georgia, serif);
+  color: var(--manifold-keyword);
+  animation: manifold-enter .16s .15s backwards;
+}
+.manifold[data-scene-ready] .manifold-plate { animation: manifold-enter .28s ease-out both; }
 @keyframes manifold-enter { from { opacity: 0; } to { opacity: 1; } }
 .manifold-plate canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .manifold-playback {
@@ -714,7 +729,7 @@ body:has(#manifold[open]) { overflow: hidden; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .manifold[open]::backdrop { animation: none; }
+  .manifold[open]::backdrop, .manifold:not([data-scene-ready], [data-scene-error]) .manifold-loading { animation: none; }
   .manifold[data-scene-ready] .manifold-plate { animation: none; opacity: 1; }
   :is(.index-overlay, .index-overlay.is-open, .world-panel, .world-panel.is-shown,
       .world-tab, .index-overlay .poem-title,

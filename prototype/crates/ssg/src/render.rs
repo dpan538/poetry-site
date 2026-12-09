@@ -324,6 +324,7 @@ fn manifold(scene: &Scene, title: &str, visual: &CatalogEntry) -> String {
         .as_deref()
         .map(|name| format!(" — {}", escape(name)))
         .unwrap_or_default();
+    let mut plate_attr = String::new();
     let (desc, marker) = if let Some(original) = &visual.original {
         (
             format!(
@@ -333,7 +334,15 @@ fn manifold(scene: &Scene, title: &str, visual: &CatalogEntry) -> String {
             ),
             match original.renderer {
                 OriginalRenderer::Originals => " data-original",
-                OriginalRenderer::Atmospheres => " data-atmosphere",
+                OriginalRenderer::Atmospheres => {
+                    if let Some(plate) = crate::study_plate(&scene.piece) {
+                        let _ = write!(
+                            plate_attr,
+                            r#" data-scene-plate="/assets/manifold/plates/{plate}""#
+                        );
+                    }
+                    " data-atmosphere"
+                }
             },
         )
     } else {
@@ -361,10 +370,11 @@ fn manifold(scene: &Scene, title: &str, visual: &CatalogEntry) -> String {
         .collect::<Vec<_>>()
         .join(" <span aria-hidden=\"true\">·</span> ");
     format!(
-        r#"<dialog id="manifold" class="manifold" aria-label="Manifold — {title}{subtitle}" data-piece="{piece}"{marker}>
-  <form class="manifold-exit" method="dialog"><button class="manifold-close" type="submit" autofocus aria-label="Close Manifold">×</button></form>
+        r#"<dialog id="manifold" class="manifold" aria-label="Manifold — {title}{subtitle}" data-piece="{piece}"{marker}{plate_attr}>
+  <form class="manifold-exit" method="dialog"><button class="manifold-close" type="submit" aria-label="Close Manifold">×</button></form>
   <figure class="manifold-center">
     <div class="manifold-plate">
+      <span class="manifold-loading" role="status">Loading animation…</span>
       <canvas role="img" aria-label="{desc}"></canvas>
       <button class="manifold-playback" data-manifold-playback type="button" aria-label="Pause animation" hidden></button>
       <button class="manifold-retry" data-manifold-retry type="button">Retry animation</button>

@@ -259,6 +259,7 @@ fn update_navigation(data: Reading, works: &[Candidate]) {
         .map(|v| format!("/{}/{}", v.world, v.id));
     set_links("next", next.as_deref());
     set_links("prev", previous.as_deref());
+    warm_reading_links();
 }
 
 fn index_span(class: &str, text: &str, skin: Option<&str>) -> Element {
@@ -460,6 +461,8 @@ fn reading_turns() {
 
 #[wasm_bindgen(module = "/reading_turn.js")]
 extern "C" {
+    #[wasm_bindgen(js_name = warmReadingLinks)]
+    fn warm_reading_links();
     #[wasm_bindgen(js_name = readWork)]
     fn read_work(path: &str, done: &js_sys::Function);
     #[wasm_bindgen(js_name = showWork)]

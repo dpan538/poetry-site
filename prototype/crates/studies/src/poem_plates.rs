@@ -1,5 +1,5 @@
 //! Original photographic plates with time-dependent lighting and sprite layers.
-use crate::scene::plate_pixels::{plate_pixel, rgba};
+use crate::scene::plate_pixels::{FEATHER_SIZE, plate_pixel, rgba};
 use crate::scene::{
     Color, DANCING_CHILDREN, FEATHER, MANIFESTO, WHITE_TREE, ellipse, gain, hash, line, luminance,
     mix, noise, smooth,
@@ -18,28 +18,13 @@ pub(super) enum Poem {
 }
 
 impl Poem {
-    pub(super) fn new(kind: u8, width: usize, height: usize) -> (&'static [u8], Self) {
+    pub(super) fn new(kind: u8, width: usize, height: usize) -> Self {
         match kind {
-            MANIFESTO => (
-                include_bytes!(concat!(env!("OUT_DIR"), "/manifesto-crt.rgb")),
-                Self::Manifesto(0.),
-            ),
-            WHITE_TREE => (
-                white_tree::TRUNK_PLATE,
-                Self::WhiteTree(white_tree::Tree::new(width, height)),
-            ),
-            DANCING_CHILDREN => (
-                include_bytes!(concat!(env!("OUT_DIR"), "/dancing-facade.rgb")),
-                Self::DancingChildren(Dance::at(0.)),
-            ),
-            FEATHER => (
-                include_bytes!(concat!(env!("OUT_DIR"), "/feather-ground.rgb")),
-                Self::Feather(Feather::at(0.)),
-            ),
-            _ => (
-                include_bytes!(concat!(env!("OUT_DIR"), "/black-paint-canvas.rgb")),
-                Self::BlackPaint(0.),
-            ),
+            MANIFESTO => Self::Manifesto(0.),
+            WHITE_TREE => Self::WhiteTree(white_tree::Tree::new(width, height)),
+            DANCING_CHILDREN => Self::DancingChildren(Dance::at(0.)),
+            FEATHER => Self::Feather(Feather::at(0.)),
+            _ => Self::BlackPaint(0.),
         }
     }
 
@@ -52,12 +37,12 @@ impl Poem {
         }
     }
 
-    pub(super) fn shade(&self, base: Color, x: f32, y: f32) -> Color {
+    pub(super) fn shade(&self, base: Color, x: f32, y: f32, sprite: &[u8]) -> Color {
         match self {
             Self::Manifesto(time) => manifesto(base, x, y, *time),
             Self::WhiteTree(tree) => tree.shade(base, x, y),
             Self::DancingChildren(frame) => frame.shade(base, x, y),
-            Self::Feather(frame) => frame.shade(base, x, y),
+            Self::Feather(frame) => frame.shade(base, x, y, sprite),
             Self::BlackPaint(time) => black_paint(base, x, y, *time),
         }
     }
@@ -176,8 +161,6 @@ fn type_bits(words: &[u8], x: f32, y: f32) -> f32 {
     }
 }
 
-const MURAL: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/dancing-mural.rgb"));
-
 fn mural_coordinates(x: f32, y: f32) -> [f32; 2] {
     // Invert the projection of the tile plane under the canopy. Its inset
     // corners in the cropped image are (.153,.388), (.805,.258),
@@ -191,12 +174,12 @@ fn mural_coordinates(x: f32, y: f32) -> [f32; 2] {
     [(d * x - b * y) / det, (a * y - c * x) / det]
 }
 
-pub(super) fn mural_on_facade(tiles: Color, x: f32, y: f32) -> Color {
+pub(super) fn mural_on_facade(mural: &[u8], tiles: Color, x: f32, y: f32) -> Color {
     let [u, v] = mural_coordinates(x, y);
     if !(0. ..1.).contains(&u) || !(0. ..1.).contains(&v) {
         return tiles;
     }
-    let paint = plate_pixel(MURAL, 0.012 + 0.978 * u, 0.041 + 0.863 * v);
+    let paint = plate_pixel(mural, 0.012 + 0.978 * u, 0.041 + 0.863 * v);
     let high = paint[0].max(paint[1]).max(paint[2]);
     let low = paint[0].min(paint[1]).min(paint[2]);
     let vivid = smooth(0.235, 0.38, high - low);
@@ -231,7 +214,6 @@ impl Dance {
     }
 }
 
-const FEATHER_PLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/feather-cutout.rgba"));
 const FEATHER_WIDTH: f32 = 0.570;
 const FEATHER_HEIGHT: f32 = 0.289;
 const QUILL: [f32; 2] = [0.97, 0.951];
@@ -301,7 +283,7 @@ impl Feather {
         }
     }
 
-    fn shade(&self, base: Color, x: f32, y: f32) -> Color {
+    fn shade(&self, base: Color, x: f32, y: f32, sprite: &[u8]) -> Color {
         let puddle = smooth(0.021, 0.095, base[2] - base[0]) * smooth(0.55, 0.69, y);
         let ripple = ((x * 64. + y * 128. - self.t * TAU * 0.86).sin())
             .max(0.)
@@ -319,7 +301,7 @@ impl Feather {
         let py = y - self.center[1];
         let u = (self.cos * px + self.sin * py) / FEATHER_WIDTH + 0.5;
         let v = (-self.sin * px + self.cos * py) / FEATHER_HEIGHT + 0.5;
-        let Some((feather, alpha)) = rgba(FEATHER_PLATE, 128, 76, u, v) else {
+        let Some((feather, alpha)) = rgba(sprite, FEATHER_SIZE.0, FEATHER_SIZE.1, u, v) else {
             return color;
         };
         let shaft = line(u, v, [0.093, 0.205], [0.51, 0.602], 0.013).max(line(
