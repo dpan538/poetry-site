@@ -34,6 +34,7 @@ struct DotBuffer {
     pitch: usize,
     masks: [Vec<u16>; 4],
     ramps: Vec<Vec<u16>>,
+    split_dots: bool,
     previous_ink: Vec<[u8; 4]>,
     bytes: Vec<u8>,
 }
@@ -58,21 +59,39 @@ impl DotBuffer {
         mask
     }
 
-    // Grow the area of each printed dot with the light in its cell. A little
-    // reflected ink in the paper highlights softens the mesh on pale pages.
+    // One printed dot spans four independent ink samples. Store its quadrants
+    // separately so fine strokes survive even when the dot itself is subpixel.
     fn open_dots(cols: usize, rows: usize, width: u32) -> Self {
-        let pitch = ((width as usize + cols / 2) / cols).clamp(3, 8);
-        let ramps: Vec<Vec<u16>> = (0..256)
-            .map(|k| {
-                let level = k as f32 / 255.;
-                let radius = (0.008 + 0.25 * level).sqrt().min(0.5);
-                let gain = (0.54 + 0.53 * level.sqrt()).min(1.) / level.max(1. / 255.);
-                let bounce = 0.09 + 0.26 * level * level;
-                Self::disc(pitch, radius, |a| bounce + a * (gain - bounce))
-            })
-            .collect();
+        let density = 2. * width as f32 / cols as f32;
+        let pitch = if density <= 2.15 {
+            1
+        } else {
+            ((width as usize + cols / 2) / cols).clamp(2, 4)
+        };
+        // Suppress the periodic carrier near Nyquist, without softening edges.
+        let t = ((density - 2.15) / 1.75).clamp(0., 1.);
+        let contrast = t * t * (3. - 2. * t);
+        let mut ramps = Vec::with_capacity(256 * 4);
+        for k in 0..256 {
+            let level = k as f32 / 255.;
+            let radius = (0.008 + 0.25 * level).sqrt().min(0.5);
+            let gain = (0.54 + 0.53 * level.sqrt()).min(1.) / level.max(1. / 255.);
+            let bounce = 0.09 + 0.26 * level * level;
+            let mean = std::f32::consts::PI * radius * radius;
+            let disc = Self::disc(pitch * 2, radius, |a| {
+                bounce + (mean + (a - mean) * contrast) * (gain - bounce)
+            });
+            for q in 0..4 {
+                let mut quadrant = Vec::with_capacity(pitch * pitch);
+                for y in 0..pitch {
+                    let i = (q / 2 * pitch + y) * 2 * pitch + q % 2 * pitch;
+                    quadrant.extend_from_slice(&disc[i..i + pitch]);
+                }
+                ramps.push(quadrant);
+            }
+        }
         let masks = [0, 40, 116, 224].map(|level| {
-            ramps[level]
+            ramps[4 * level]
                 .iter()
                 .map(|&v| (v as usize * level / 255) as u16)
                 .collect()
@@ -82,6 +101,7 @@ impl DotBuffer {
             pitch,
             masks,
             ramps,
+            split_dots: true,
             previous_ink: vec![[255; 4]; cols * rows],
             bytes: vec![255; cols * rows * pitch * pitch * 4],
         }
@@ -100,6 +120,7 @@ impl DotBuffer {
         Self {
             // Blend adjacent glyph coverages for the RGB canvas.
             // Text export retains the original four discrete characters.
+            split_dots: false,
             ramps: (0..256)
                 .map(|level| {
                     let t = ((level as f32 / 255. - 0.10) / 0.38).clamp(0., 2.);
@@ -140,10 +161,14 @@ impl DotBuffer {
             return;
         }
         *old = key;
-        let mask = if glyph == 0 {
+        let level = rgb[0].max(rgb[1]).max(rgb[2]).min(255) as usize;
+        let mask = if self.split_dots {
+            // Keep the faintest inks continuous in dark stone and glass.
+            &self.ramps[4 * level + 2 * (y & 1) + (x & 1)]
+        } else if glyph == 0 {
             &self.masks[0]
         } else {
-            &self.ramps[rgb[0].max(rgb[1]).max(rgb[2]) as usize]
+            &self.ramps[level]
         };
         for j in 0..self.pitch {
             let start = ((y * self.pitch + j) * self.width + x * self.pitch) * 4;
@@ -194,7 +219,7 @@ impl Renderer {
             (scene::THERMOS | scene::WHITE_TREE | scene::FEATHER | scene::BLACK_PAINT, false) => {
                 (119, 70)
             }
-            (_, _) if scene::uses_open_dots(kind) => (323, 190),
+            (_, _) if scene::uses_open_dots(kind) => (646, 380),
             (38 | 41, true) if scene::is_seventh_batch(kind) => (459, 270),
             (38 | 41, false) if scene::is_seventh_batch(kind) => (765, 450),
             (_, true) if scene::is_seventh_batch(kind) => (391, 230),
@@ -764,6 +789,30 @@ mod publication_tests {
         assert_eq!(playback_time(12.25, duration, true), 0.25);
         assert_eq!(playback_time(12.25, duration, false), 12.);
         assert_eq!(playback_time(12.25, None, true), 12.25);
+    }
+
+    #[test]
+    fn open_dots_keep_four_inks_without_a_checkerboard_at_phone_widths() {
+        for width in [339, 679] {
+            let mut dots = super::DotBuffer::open_dots(646, 2, width);
+            assert_eq!(dots.pitch, 1);
+            for quadrants in dots.ramps.chunks_exact(4) {
+                assert!(quadrants.iter().all(|q| *q == quadrants[0]));
+            }
+            dots.stamp(0, 0, 3, [0.8, 0., 0.]);
+            dots.stamp(1, 0, 3, [0., 0.8, 0.]);
+            dots.stamp(0, 1, 3, [0., 0., 0.8]);
+            dots.stamp(1, 1, 0, [0.03; 3]);
+            let stride = dots.width * 4;
+            assert!(dots.bytes[0] > 128 && dots.bytes[5] > 128 && dots.bytes[stride + 2] > 128);
+            assert!((1..32).contains(&dots.bytes[stride + 4]));
+        }
+        let standard = super::DotBuffer::open_dots(646, 2, 954);
+        assert!(standard.ramps[4 * 160][0] < standard.ramps[4 * 160][3]);
+        let desktop = super::DotBuffer::open_dots(646, 2, 1938);
+        let quadrants = &desktop.ramps[4 * 160..4 * 161];
+        assert!(quadrants[0][0] < quadrants[0][8]);
+        assert_eq!(quadrants[0][8], quadrants[3][0]);
     }
 
     #[test]

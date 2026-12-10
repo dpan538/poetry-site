@@ -35,13 +35,6 @@ pub(in crate::scene) struct Artwork {
 }
 impl Artwork {
     pub(in crate::scene) fn new(kind: u8, cols: usize, rows: usize) -> Self {
-        // Keep the original detail while grouping four paint samples per glyph.
-        // A single centre sample loses the kite string and the fine tracery.
-        let (cols, rows) = if crate::scene::uses_open_dots(kind) {
-            (cols * 2, rows * 2)
-        } else {
-            (cols, rows)
-        };
         let mut base = Art::new(cols, rows);
         let mut bottle = None;
         let mut sunlight = breakfast::Sunlight::default();
@@ -101,21 +94,6 @@ impl Artwork {
         }
     }
     pub(in crate::scene) fn sample(&self, x: usize, y: usize) -> Sample {
-        if crate::scene::uses_open_dots(self.kind) {
-            let w = self.frame.w;
-            let i = 2 * (y * w + x);
-            let px = &self.frame.px;
-            let ink = std::array::from_fn(|ch| {
-                (px[i][ch] + px[i + 1][ch] + px[i + w][ch] + px[i + w + 1][ch]) * 0.25
-            });
-            // Use stable blank cells in the deepest arch shadows. Keeping
-            // the threshold on the grid prevents shimmer in the sea mist.
-            let light = crate::scene::luminance(ink);
-            if light < 0.14 && light < 0.023 + 0.105 * hash(x as i32, y as i32) {
-                return Sample::new([0.; 3], Material::Solid);
-            }
-            return Sample::new(ink, Material::Solid);
-        }
         Sample::new(self.frame.px[y * self.frame.w + x], Material::Solid)
     }
 }
