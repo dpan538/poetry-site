@@ -1,5 +1,6 @@
 ---
 title: "How"
+manifoldScene: "how"
 world: "bless-you"
 order: 13
 firstLine: "should God protect European squirrels, As we can see?"

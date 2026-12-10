@@ -1,5 +1,6 @@
 ---
 title: "Winter"
+manifoldScene: "winter"
 world: "still-life"
 order: 9
 firstLine: "Pink, slowly tears the frosted winter free, Sugar-coated season begins to slip away."

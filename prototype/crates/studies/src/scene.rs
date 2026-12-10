@@ -1,4 +1,4 @@
-pub(crate) use additional_studies::sixth;
+pub(crate) use additional_studies::{seventh, sixth};
 #[path = "additional_studies/mod.rs"]
 mod additional_studies;
 pub(crate) use additional_studies::{
@@ -36,6 +36,15 @@ pub fn is_study(kind: u8) -> bool {
         || is_poem_study(kind)
         || is_fourth_batch(kind)
         || is_sixth_batch(kind)
+        || is_seventh_batch(kind)
+}
+
+pub fn is_seventh_batch(kind: u8) -> bool {
+    (38..=47).contains(&kind)
+}
+
+pub fn uses_open_dots(kind: u8) -> bool {
+    matches!(kind, 44 | 45) // Early Spring, Siren
 }
 
 pub fn is_sixth_batch(kind: u8) -> bool {
@@ -43,7 +52,7 @@ pub fn is_sixth_batch(kind: u8) -> bool {
 }
 
 pub fn is_illustration(kind: u8) -> bool {
-    (COIN..=CANDLE).contains(&kind) || is_sixth_batch(kind)
+    (COIN..=CANDLE).contains(&kind) || is_sixth_batch(kind) || is_seventh_batch(kind)
 }
 
 pub fn is_fourth_batch(kind: u8) -> bool {
@@ -56,6 +65,7 @@ pub fn duration(kind: u8) -> Option<f32> {
         UMBRELLA => Some(13.),
         BORING_CLOUDS => Some(12.),
         COTTAGE => Some(14.),
+        38..=47 => Some(seventh::duration(kind)),
         sixth::PHOTO..=sixth::POCKETS => sixth::duration(kind),
         _ => additional_studies::duration(kind),
     }
@@ -240,6 +250,7 @@ enum Artwork {
     ThirdBatch(third_batch::Artwork),
     FourthBatch(fourth_batch::Artwork),
     Additional(additional_studies::Artwork),
+    Seventh(seventh::Artwork),
     Sixth(sixth::Artwork),
 }
 impl Scene {
@@ -357,6 +368,7 @@ impl Scene {
                 COIN..=CANDLE => {
                     Artwork::Additional(additional_studies::Artwork::new(kind, cols, rows))
                 }
+                38..=47 => Artwork::Seventh(seventh::Artwork::new(kind, cols, rows)),
                 sixth::PHOTO..=sixth::POCKETS => {
                     Artwork::Sixth(sixth::Artwork::new(kind, cols, rows))
                 }
@@ -370,6 +382,7 @@ impl Scene {
             Artwork::ThirdBatch(scene) => scene.update(seconds),
             Artwork::FourthBatch(scene) => scene.update(seconds),
             Artwork::Additional(scene) => scene.update(seconds),
+            Artwork::Seventh(scene) => scene.update(seconds),
             Artwork::Sixth(scene) => scene.update(seconds),
         }
     }
@@ -379,6 +392,7 @@ impl Scene {
             Artwork::ThirdBatch(scene) => scene.sample(x, y),
             Artwork::FourthBatch(scene) => scene.sample(x, y),
             Artwork::Additional(scene) => scene.sample(x, y),
+            Artwork::Seventh(scene) => scene.sample(x, y),
             Artwork::Sixth(scene) => scene.sample(x, y),
         }
     }

@@ -1,5 +1,6 @@
 ---
 title: "Window"
+manifoldScene: "window"
 world: "their-world"
 order: 10
 firstLine: "I think my wife has gone crazy."

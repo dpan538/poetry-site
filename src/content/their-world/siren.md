@@ -1,5 +1,6 @@
 ---
 title: "Siren"
+manifoldScene: "siren"
 world: "their-world"
 order: 13
 firstLine: "I hear from afar, The siren breaks the city apart."

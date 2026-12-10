@@ -210,13 +210,12 @@ impl Encoder {
         }
     }
 
-    fn clean_cell(&mut self, sample: Sample, x: usize, y: usize) -> Cell {
+    // The full-colour dot canvas uses the original ink, so only classify
+    // coverage there. Palette lookup is still used by indexed renderers.
+    pub fn dot_glyph(sample: Sample) -> u8 {
         let [r, g, b] = sample.color;
-        let peak = r.max(g).max(b);
-        let chroma = peak - r.min(g).min(b);
-        let level = peak * sample.opacity;
-        let threshold = BAYER[(y & 3) * 4 + (x & 3)] / 16.;
-        let glyph = if level < 0.045 {
+        let level = r.max(g).max(b) * sample.opacity;
+        if level < 0.045 {
             0
         } else if level < 0.28 {
             1
@@ -224,7 +223,16 @@ impl Encoder {
             2
         } else {
             3
-        };
+        }
+    }
+
+    fn clean_cell(&mut self, sample: Sample, x: usize, y: usize) -> Cell {
+        let [r, g, b] = sample.color;
+        let peak = r.max(g).max(b);
+        let chroma = peak - r.min(g).min(b);
+        let level = peak * sample.opacity;
+        let threshold = BAYER[(y & 3) * 4 + (x & 3)] / 16.;
+        let glyph = Self::dot_glyph(sample);
         if glyph == 0 {
             return Cell::default();
         }

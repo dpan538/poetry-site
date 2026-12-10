@@ -1,5 +1,6 @@
 ---
 title: "Early Spring"
+manifoldScene: "early-spring"
 world: "still-life"
 order: 19
 firstLine: "I arrived at the era, to be displayed."

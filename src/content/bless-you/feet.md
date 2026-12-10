@@ -1,5 +1,6 @@
 ---
 title: "Feet"
+manifoldScene: "feet"
 world: "bless-you"
 order: 9
 firstLine: "(1) In a distant, distant nook, There stands a house to look."

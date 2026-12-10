@@ -80,14 +80,14 @@
     "piece": "ears"
   },
   "bless-you/feet": {
-    "description": "Snow peaks catching first light above a still, misty mountain lake.",
-    "excerpt": "Replacing street lights' gleam,\nIn bridge tunnels where snow convince.",
+    "description": "A small bird hops across a snowbank, leaving paired marks that fade under fresh snow.",
+    "excerpt": "Study footprints of birds in the snow,\nDecoding scripts that never meant to show.",
     "keywords": [
-      "snow",
-      "lights",
-      "gleam"
+      "bird",
+      "tracks",
+      "snow"
     ],
-    "piece": "alpine-dawn"
+    "piece": "feet"
   },
   "bless-you/flying-away": {
     "description": "A sparrow grips a sagging wire in the blue morning. It crouches, pushes off and flies behind the edge of the café window.",
@@ -110,14 +110,14 @@
     "piece": "varanasi-ghats"
   },
   "bless-you/how": {
-    "description": "Sunset on lake pichola, udaipur's palaces glowing over the water.",
-    "excerpt": "The heart's pulse, emotions flowing,\nWatching sunlight reflect on waves.",
+    "description": "From the bottom of a bottle, bubbles rise past a shoal of fish. Thick, uneven glass bends the light and the reflection of a passing oar.",
+    "excerpt": "Bottle bubbles blur my shape,\nSeeing shadows of fish chasing boats,",
     "keywords": [
-      "sunlight",
-      "sunshine",
-      "waves"
+      "glass",
+      "bubbles",
+      "fish"
     ],
-    "piece": "lake-pichola"
+    "piece": "how"
   },
   "bless-you/in-the-sunlight": {
     "description": "The earth rising over a cratered lunar horizon in long low sunlight.",
@@ -220,14 +220,14 @@
     "piece": "ocean-sunset"
   },
   "bless-you/the-only": {
-    "description": "A wall of lava lamps under the glowing orange cloud, watched by a camera.",
-    "excerpt": "It is the distant light on the edge of the building,\nSomething we can only imagine but don't know the name of,",
+    "description": "Phone subpixels recede into a message, then align with lit apartment windows.",
+    "excerpt": "Those squares,\nArranged in rows depicting all traces of life,",
     "keywords": [
-      "light",
-      "clouds",
-      "sun"
+      "phone",
+      "message",
+      "windows"
     ],
-    "piece": "lava-wall"
+    "piece": "the-only"
   },
   "bless-you/today": {
     "description": "Light shafts, swaying kelp and a turning school of fish over a reef.",
@@ -370,14 +370,14 @@
     ]
   },
   "still-life/early-spring": {
-    "description": "Light shafts, swaying kelp and a turning school of fish over a reef.",
+    "description": "Plum blossoms open around a sleeping tabby. The page turns to a small photograph with a handwritten caption, facing a willow and a kite. The album sits above tea and sweets in a sunlit shop.",
     "excerpt": "Like a greeting card printed in gray dust,\nplaying on the shelves, faded yet stayed.",
     "keywords": [
-      "faded",
-      "card",
-      "shelves"
+      "album",
+      "blossoms",
+      "kite"
     ],
-    "piece": "deep-reef"
+    "piece": "early-spring"
   },
   "still-life/feather": {
     "description": "A white feather falls beside a puddle, settles in wet mud and darkens from the point of contact.",
@@ -520,14 +520,14 @@
     "piece": "thermos"
   },
   "still-life/third-three": {
-    "description": "The night earth from orbit, cloudflare requests arcing city to city.",
-    "excerpt": "While three souls share one dwelling,\nIt’s the third year in New York City,",
+    "description": "Drops gather and run down three washer doors, each catching a different sliver of light. Two loads settle while the third keeps turning.",
+    "excerpt": "Fifteen minutes still to wait,\nIn the laundry room.",
     "keywords": [
-      "third",
-      "three",
-      "prophecy"
+      "laundry",
+      "spin",
+      "waiting"
     ],
-    "piece": "edge-orbit"
+    "piece": "third-three"
   },
   "still-life/tourist": {
     "description": "An anvil thunderhead at dusk flickering over a wheat field.",
@@ -570,14 +570,14 @@
     "piece": "jal-mahal"
   },
   "still-life/winter": {
-    "description": "The sun sets past a pine headland, lit cloud, glitter on rolling sea.",
-    "excerpt": "Together on grass, beneath the snow.\nMissing you and summer's gentle glow,",
+    "description": "Ice retreats from pink painted tiles. A puddle gathers a reflection of the moon and bare branches.",
+    "excerpt": "Pink, slowly tears the frosted winter free,\nSugar-coated season begins to slip away.",
     "keywords": [
-      "sunset",
-      "snow",
-      "grass"
+      "tiles",
+      "thaw",
+      "moonlight"
     ],
-    "piece": "ocean-sunset"
+    "piece": "winter"
   },
   "still-life/yellow": {
     "description": "Sunset on lake pichola, udaipur's palaces glowing over the water.",
@@ -590,14 +590,14 @@
     "piece": "lake-pichola"
   },
   "their-world/breakfast": {
-    "description": "Light shafts, swaying kelp and a turning school of fish over a reef.",
+    "description": "At citizenM Boston North Station, pendant lamps light the breakfast table before dawn. As the sun clears the roofs, shadows shorten over toast, avocado and roast tomatoes.",
     "excerpt": "Seagulls perch on the terrace, watching, waiting.\nOn the plate, yellow eggs, green avocados,",
     "keywords": [
-      "seagulls",
-      "perch",
-      "eggs"
+      "Boston",
+      "terrace",
+      "dawn"
     ],
-    "piece": "deep-reef"
+    "piece": "breakfast"
   },
   "their-world/candle": {
     "description": "A candle burns close to the viewer on a dark wooden table. Its small pool of light falls on a charcoal wall, with moonlit water visible in the far window.",
@@ -730,14 +730,14 @@
     "piece": "side"
   },
   "their-world/siren": {
-    "description": "A volcano erupting at night, lava rivers, an ash plume full of lightning.",
-    "excerpt": "I feel the outdoors, from the dark,\nThe wind carrying children's dreams, echoes, happiness.",
+    "description": "A reflection appears beneath a Gothic arch. Rose windows and tracery assemble into a siren in the sea mist, then dissolve before her reflection fades.",
+    "excerpt": "I hear from afar,\nThe siren breaks the city apart.",
     "keywords": [
-      "echoes",
-      "sirens",
-      "dreams"
+      "mist",
+      "tracery",
+      "reflection"
     ],
-    "piece": "volcano-night"
+    "piece": "siren"
   },
   "their-world/synesthesia": {
     "description": "Dusk aarti on the ganga, lamps on the steps and diyas on the water.",
@@ -790,14 +790,14 @@
     "piece": "the-white-tree"
   },
   "their-world/the-wrapper": {
-    "description": "Pine ridges fading into morning fog, sunbeams slanting through.",
+    "description": "A knight on horseback sits inside an oval on an amber sweet. A draught peels the crinkled wrapper away, leaving the sweet on the carpet.",
     "excerpt": "Dreams dissolved before it reached the tongue.\nWhat we felt dies when peeled away, that, indispensable sweet,",
     "keywords": [
-      "fog",
-      "sweetness",
-      "dreams"
+      "candy",
+      "wrapper",
+      "memory"
     ],
-    "piece": "misty-forest"
+    "piece": "the-wrapper"
   },
   "their-world/trash": {
     "description": "A scrap of crimson plastic flicks its tail like a fish. The current presses it against a net and carries it past a wooden post.",
@@ -820,13 +820,13 @@
     "piece": "umbrella"
   },
   "their-world/window": {
-    "description": "A wall of lava lamps under the glowing orange cloud, watched by a camera.",
-    "excerpt": "I can't hear anything outside.\nShe must be crazy.",
+    "description": "Moonlight filters between windblown leaves. The lit windows blink, and more pairs of eyes open in the trees.",
+    "excerpt": "I look outside the window, what's wrong with this family,\nwhat is actually outside that makes them so worried.",
     "keywords": [
-      "surveillance",
-      "lights",
-      "crazy"
+      "moonlight",
+      "leaves",
+      "eyes"
     ],
-    "piece": "lava-wall"
+    "piece": "window"
   }
 }

@@ -1,5 +1,6 @@
 ---
 title: "Breakfast"
+manifoldScene: "breakfast"
 world: "their-world"
 order: 1
 firstLine: "Breakfast, hello, America, I am in Boston."

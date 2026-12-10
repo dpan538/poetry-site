@@ -1,5 +1,6 @@
 ---
 title: "Third Three"
+manifoldScene: "third-three"
 world: "still-life"
 order: 21
 firstLine: "I pull up winter, from bed, The air conditioner walks beyond quilts."

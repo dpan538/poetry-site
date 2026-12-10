@@ -521,5 +521,95 @@
       "credit": "Original procedural Rust scene for Pockets",
       "renderer": "atmospheres"
     }
+  },
+  {
+    "piece": "third-three",
+    "title": "The Last Drum Turning",
+    "description": "Drops gather and run down three washer doors, each catching a different sliver of light. Two loads settle while the third keeps turning.",
+    "original": {
+      "credit": "Original procedural Rust scene for Third Three",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "the-wrapper",
+    "title": "The Knight in Amber",
+    "description": "A knight on horseback sits inside an oval on an amber sweet. A draught peels the crinkled wrapper away, leaving the sweet on the carpet.",
+    "original": {
+      "credit": "Original procedural Rust scene for The Wrapper",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "window",
+    "title": "Eyes in the Trees",
+    "description": "Moonlight filters between windblown leaves. The lit windows blink, and more pairs of eyes open in the trees.",
+    "original": {
+      "credit": "Original procedural Rust scene for Window",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "breakfast",
+    "title": "First Light at North Station",
+    "description": "At citizenM Boston North Station, pendant lamps light the breakfast table before dawn. As the sun clears the roofs, shadows shorten over toast, avocado and roast tomatoes.",
+    "original": {
+      "credit": "Original procedural Rust scene for Breakfast",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "feet",
+    "title": "Tracks in Fresh Snow",
+    "description": "A small bird hops across a snowbank, leaving paired marks that fade under fresh snow.",
+    "original": {
+      "credit": "Original procedural Rust scene for Feet",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "the-only",
+    "title": "A City of Pixels",
+    "description": "Phone subpixels recede into a message, then align with lit apartment windows.",
+    "original": {
+      "credit": "Original procedural Rust scene for The Only",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "early-spring",
+    "title": "On the Shop Counter",
+    "description": "Plum blossoms open around a sleeping tabby. The page turns to a small photograph with a handwritten caption, facing a willow and a kite. The album sits above tea and sweets in a sunlit shop.",
+    "original": {
+      "credit": "Original procedural Rust scene for Early Spring",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "siren",
+    "title": "The Echo in the Arch",
+    "description": "A reflection appears beneath a Gothic arch. Rose windows and tracery assemble into a siren in the sea mist, then dissolve before her reflection fades.",
+    "original": {
+      "credit": "Original procedural Rust scene for Siren",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "how",
+    "title": "Through the Bottle Base",
+    "description": "From the bottom of a bottle, bubbles rise past a shoal of fish. Thick, uneven glass bends the light and the reflection of a passing oar.",
+    "original": {
+      "credit": "Original procedural Rust scene for How",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "winter",
+    "title": "Beneath the Frost",
+    "description": "Ice retreats from pink painted tiles. A puddle gathers a reflection of the moon and bare branches.",
+    "original": {
+      "credit": "Original procedural Rust scene for Winter",
+      "renderer": "atmospheres"
+    }
   }
 ]

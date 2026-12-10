@@ -38,31 +38,64 @@ struct DotBuffer {
     bytes: Vec<u8>,
 }
 impl DotBuffer {
+    fn disc(pitch: usize, radius: f32, gain: impl Fn(f32) -> f32) -> Vec<u16> {
+        let mut mask = Vec::with_capacity(pitch * pitch);
+        for j in 0..pitch {
+            for i in 0..pitch {
+                let mut hits = 0;
+                for u in 0..8 {
+                    for v in 0..8 {
+                        let x = (i as f32 + (u as f32 + 0.5) / 8.) / pitch as f32 - 0.5;
+                        let y = (j as f32 + (v as f32 + 0.5) / 8.) / pitch as f32 - 0.5;
+                        if x * x + y * y < radius * radius {
+                            hits += 1;
+                        }
+                    }
+                }
+                mask.push((gain(hits as f32 / 64.) * 256.) as u16);
+            }
+        }
+        mask
+    }
+
+    // Grow the area of each printed dot with the light in its cell. A little
+    // reflected ink in the paper highlights softens the mesh on pale pages.
+    fn open_dots(cols: usize, rows: usize, width: u32) -> Self {
+        let pitch = ((width as usize + cols / 2) / cols).clamp(3, 8);
+        let ramps: Vec<Vec<u16>> = (0..256)
+            .map(|k| {
+                let level = k as f32 / 255.;
+                let radius = (0.008 + 0.25 * level).sqrt().min(0.5);
+                let gain = (0.54 + 0.53 * level.sqrt()).min(1.) / level.max(1. / 255.);
+                let bounce = 0.09 + 0.26 * level * level;
+                Self::disc(pitch, radius, |a| bounce + a * (gain - bounce))
+            })
+            .collect();
+        let masks = [0, 40, 116, 224].map(|level| {
+            ramps[level]
+                .iter()
+                .map(|&v| (v as usize * level / 255) as u16)
+                .collect()
+        });
+        Self {
+            width: cols * pitch,
+            pitch,
+            masks,
+            ramps,
+            previous_ink: vec![[255; 4]; cols * rows],
+            bytes: vec![255; cols * rows * pitch * pitch * 4],
+        }
+    }
+
     fn new(cols: usize, rows: usize, width: u32) -> Self {
         let pitch = ((width as usize + cols / 2) / cols).clamp(3, 5);
         let masks = std::array::from_fn(|g| {
-            let mut mask = Vec::with_capacity(pitch * pitch);
             let r = [0., 0.27, 0.38, 0.48][g];
-            for j in 0..pitch {
-                for i in 0..pitch {
-                    let mut hits = 0;
-                    for u in 0..8 {
-                        for v in 0..8 {
-                            let x = (i as f32 + (u as f32 + 0.5) / 8.) / pitch as f32 - 0.5;
-                            let y = (j as f32 + (v as f32 + 0.5) / 8.) / pitch as f32 - 0.5;
-                            if x * x + y * y < r * r {
-                                hits += 1;
-                            }
-                        }
-                    }
-                    let coverage = hits as f32 / 64.;
-                    // Match the mean coverage across glyphs so crossing a
-                    // size threshold cannot cut bands into a light gradient.
-                    let gain = [0., 0.69, 0.53, 0.45][g] + coverage * [0., 0.94, 0.83, 0.632][g];
-                    mask.push((gain * 256.) as u16);
-                }
-            }
-            mask
+            Self::disc(pitch, r, |coverage| {
+                // Match the mean coverage across glyphs so crossing a
+                // size threshold cannot cut bands into a light gradient.
+                [0., 0.69, 0.53, 0.45][g] + coverage * [0., 0.94, 0.83, 0.632][g]
+            })
         });
         Self {
             // Blend adjacent glyph coverages for the RGB canvas.
@@ -146,7 +179,7 @@ impl Renderer {
         narrow: bool,
         pixels: &[u8],
     ) -> Result<Self, JsValue> {
-        let sixth_batch = scene::is_sixth_batch(kind);
+        let fine_dots = scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind);
         let (cols, rows) = match (kind, narrow) {
             (scene::SHADOW, true) => (68, 40),
             (scene::SHADOW, false) => (102, 60),
@@ -161,10 +194,15 @@ impl Renderer {
             (scene::THERMOS | scene::WHITE_TREE | scene::FEATHER | scene::BLACK_PAINT, false) => {
                 (119, 70)
             }
+            (_, _) if scene::uses_open_dots(kind) => (323, 190),
+            (38 | 41, true) if scene::is_seventh_batch(kind) => (459, 270),
+            (38 | 41, false) if scene::is_seventh_batch(kind) => (765, 450),
+            (_, true) if scene::is_seventh_batch(kind) => (391, 230),
+            (_, false) if scene::is_seventh_batch(kind) => (612, 360),
             (scene::sixth::ROOM, true) => (391, 230),
             (scene::sixth::ROOM, false) => (612, 360),
-            (_, true) if sixth_batch => (340, 200),
-            (_, false) if sixth_batch => (510, 300),
+            (_, true) if fine_dots => (340, 200),
+            (_, false) if fine_dots => (510, 300),
             (_, true) if scene::is_fourth_batch(kind) => (102, 60),
             (_, false) if scene::is_fourth_batch(kind) => (136, 80),
             (5, true) => (119, 70),
@@ -174,7 +212,7 @@ impl Renderer {
         };
         let scene = Scene::new(kind, cols, rows, pixels);
         let mut encoder = Encoder::new(&scene.palette, cols);
-        if sixth_batch {
+        if fine_dots {
             encoder = encoder.with_clean_inks();
         } else if scene::is_illustration(kind) {
             encoder = encoder.with_illustration_inks();
@@ -200,9 +238,12 @@ impl Renderer {
         let width = (css_width * dpr).round() as u32;
         let height = (width as f64 * rows as f64 / cols as f64).round() as u32;
         // Whole glyphs avoid changing dot size every few columns at fractional DPR.
-        let dots = sixth_batch.then(|| {
+        let dots = fine_dots.then(|| {
+            if scene::uses_open_dots(kind) {
+                return DotBuffer::open_dots(cols, rows, width);
+            }
             let mut buffer = DotBuffer::new(cols, rows, width);
-            if kind == scene::sixth::ROOM {
+            if kind == scene::sixth::ROOM || scene::is_seventh_batch(kind) {
                 buffer.filter_subpixel_dots(width as f32 / cols as f32);
             }
             buffer
@@ -246,7 +287,7 @@ impl Renderer {
             ac.set_fill_style_str(&css(*color));
             for (glyph, character) in glyphs.iter().enumerate().skip(1) {
                 let (x, y) = ((glyph as u32 * slot_w) as f64, (ink as u32 * slot_h) as f64);
-                if sixth_batch {
+                if fine_dots {
                     let dots = dots.as_ref().unwrap();
                     for j in 0..dots.pitch {
                         for i in 0..dots.pitch {
@@ -281,9 +322,7 @@ impl Renderer {
             ],
             frame: vec![Cell::default(); cols * rows],
             counts: [0; 4],
-            entrance: kind != scene::WHITE_TREE
-                && !scene::is_fourth_batch(kind)
-                && !scene::is_sixth_batch(kind),
+            entrance: kind != scene::WHITE_TREE && !scene::is_fourth_batch(kind) && !fine_dots,
             x_edges,
             y_edges,
             slot_w,
@@ -306,14 +345,17 @@ impl Renderer {
                     let stagger = ((x * 13 + y * 7) % 31) as f32 / 31.;
                     sample.opacity *= 1. - settle.powi(2) * (0.6 + stagger * 0.4);
                 }
-                let cell = self.encoder.encode(sample, x, y);
                 let at = y * self.scene.cols + x;
-                self.frame[at] = cell;
-                self.counts[cell.glyph as usize] += 1;
                 if let Some(dots) = &mut self.dots {
-                    dots.stamp(x, y, cell.glyph, sample.color);
+                    let glyph = Encoder::dot_glyph(sample);
+                    self.frame[at].glyph = glyph;
+                    self.counts[glyph as usize] += 1;
+                    dots.stamp(x, y, glyph, sample.color);
                     continue;
                 }
+                let cell = self.encoder.encode(sample, x, y);
+                self.frame[at] = cell;
+                self.counts[cell.glyph as usize] += 1;
                 if self.previous[at] == cell {
                     continue;
                 }
@@ -475,7 +517,8 @@ impl SceneStudy {
             looping,
             paused: Flag::new(true),
             last: Flag::new(None),
-            frame_carry: scene::is_sixth_batch(kind).then(|| Flag::new(0.)),
+            frame_carry: (scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind))
+                .then(|| Flag::new(0.)),
             pending: Flag::new(None),
             callback: RefCell::new(None),
         });
@@ -619,6 +662,16 @@ fn published_kind(slug: &str) -> Option<u8> {
         "room" => Some(scene::sixth::ROOM),
         "green-tea" => Some(scene::sixth::GREEN_TEA),
         "pockets" => Some(scene::sixth::POCKETS),
+        "third-three" => Some(38),
+        "the-wrapper" => Some(39),
+        "window" => Some(40),
+        "breakfast" => Some(41),
+        "feet" => Some(42),
+        "the-only" => Some(43),
+        "early-spring" => Some(44),
+        "siren" => Some(45),
+        "how" => Some(46),
+        "winter" => Some(47),
         _ => None,
     }
 }
@@ -633,7 +686,7 @@ pub fn mount_atmosphere(
     let kind = published_kind(slug)
         .ok_or_else(|| JsValue::from_str("Unknown published MANIFOLD atmosphere"))?;
     let window = web_sys::window().ok_or_else(|| JsValue::from_str("Missing window"))?;
-    let narrow = if scene::is_sixth_batch(kind) {
+    let narrow = if scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) {
         canvas.client_width() < 510
     } else {
         window
@@ -671,6 +724,16 @@ pub fn mount_atmosphere(
             scene::sixth::ROOM => 8.5,
             scene::sixth::GREEN_TEA => 9.4,
             scene::sixth::POCKETS => 6.52,
+            38 => 10.3,
+            39 => 7.45,
+            40 => 14.4,
+            41 => 8.6,
+            42 => 6.3,
+            43 => 8.5,
+            44 => 18.6,
+            45 => 7.1,
+            46 => 8.2,
+            47 => 11.4,
             _ => 0.,
         })
     } else {
@@ -751,6 +814,16 @@ mod publication_tests {
             ("room", scene::sixth::ROOM),
             ("green-tea", scene::sixth::GREEN_TEA),
             ("pockets", scene::sixth::POCKETS),
+            ("third-three", 38),
+            ("the-wrapper", 39),
+            ("window", 40),
+            ("breakfast", 41),
+            ("feet", 42),
+            ("the-only", 43),
+            ("early-spring", 44),
+            ("siren", 45),
+            ("how", 46),
+            ("winter", 47),
         ] {
             assert_eq!(published_kind(slug), Some(kind));
             let plates = crate::plate_sources::SOURCES

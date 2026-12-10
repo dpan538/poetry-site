@@ -1,5 +1,6 @@
 ---
 title: "The Wrapper"
+manifoldScene: "the-wrapper"
 world: "their-world"
 order: 23
 firstLine: "Sealed for how long, your room, a sugar smell fermenting"
