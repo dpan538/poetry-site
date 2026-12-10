@@ -55,15 +55,32 @@ function importScene(path) {
 async function fetchScene(path, decode) {
     for (let attempt = 0; ; attempt++) {
         const controller = new AbortController();
-        // Keep the timeout active through the response body, not just headers.
-        const timer = setTimeout(() => controller.abort(), 12000);
+        // A slow connection can still be making progress. Only abandon a
+        // download if the headers or the next chunk stop arriving.
+        let timer;
+        const progress = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => controller.abort(), 25000);
+        };
+        progress();
         try {
             const response = await fetch(path, {
                 cache: attempt ? "reload" : "default",
                 signal: controller.signal,
             });
             if (!response.ok) throw new Error(`Scene asset unavailable: ${path}`);
-            return await decode(response);
+            progress();
+            if (!response.body || typeof TransformStream === "undefined") {
+                return await decode(response);
+            }
+            const body = response.body.pipeThrough(new TransformStream({
+                transform(chunk, output) {
+                    progress();
+                    output.enqueue(chunk);
+                },
+                flush() { clearTimeout(timer); },
+            }));
+            return await decode(new Response(body, { headers: response.headers }));
         } catch (error) {
             if (attempt) throw error;
             await retryDelay();
