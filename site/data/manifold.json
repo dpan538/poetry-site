@@ -170,14 +170,14 @@
     ]
   },
   "bless-you/river": {
-    "description": "The taj mahal at sunrise, mirrored in its pool through morning haze.",
+    "description": "A nib touches the page. A river of ink follows the paper fibres, growing paler as it spreads.",
     "excerpt": "Within the pen, You are ever mine.\nDream a diver, on a noiseless land,",
     "keywords": [
-      "diver",
-      "dream",
-      "pen"
+      "nib",
+      "river",
+      "paper"
     ],
-    "piece": "taj-dawn"
+    "piece": "river"
   },
   "bless-you/silver-tipped-shoes": {
     "description": "Silver snow ridges and one sharp ice facet rise over a dark blue mirror lake under a pale moon.",
@@ -270,14 +270,14 @@
     "piece": "salt-flat"
   },
   "bless-you/young-blood": {
-    "description": "A volcano erupting at night, lava rivers, an ash plume full of lightning.",
-    "excerpt": "To be infused by your stale demands, decayed,\nInto the blood of the young, to keep outdated ideologies burning,",
+    "description": "An indigo cloth hangs from five pegs above a courtyard. Red stitches close a tear in the moving fabric.",
+    "excerpt": "Pushed to the margins by others, beneath a broken sky.",
     "keywords": [
-      "burning",
-      "ideologies",
-      "blood"
+      "cloth",
+      "seam",
+      "courtyard"
     ],
-    "piece": "volcano-night"
+    "piece": "young-blood"
   },
   "still-life/a-flowing-song": {
     "description": "The milky way over a lone acacia on moonless dunes, meteors falling.",
@@ -300,14 +300,14 @@
     "piece": "after-snow"
   },
   "still-life/afternoon-nap": {
-    "description": "Udaipur at night, a lit gateway on lake pichola and diyas on the water.",
-    "excerpt": "A few hours, or perhaps until dusk,\nI woke to the aroma of dinner,",
+    "description": "A ceiling fan gathers speed in the fading light. Between blinks the room recedes until the eyes stay closed.",
+    "excerpt": "I watched the faint light behind the curtains,\nFan blades rotating,",
     "keywords": [
-      "dusk",
-      "woke",
-      "naps"
+      "fan",
+      "curtains",
+      "sleep"
     ],
-    "piece": "gangaur-ghat"
+    "piece": "afternoon-nap"
   },
   "still-life/black-paint": {
     "description": "A dark painted mask rests on stretched white canvas. Raking light reveals raised cracks, translucent flakes and dark-brown paint.",
@@ -390,14 +390,14 @@
     "piece": "feather"
   },
   "still-life/ghost": {
-    "description": "A dark planet cut into the planetscale mark, backlit, a moon circling.",
-    "excerpt": "The prairie, sky, or face in disrepair?\nFinally, eyes dissolved in darkness' snare, reveal.",
+    "description": "A widening fracture splits the savanna sky. An eye appears in the tilted shard.",
+    "excerpt": "Fractured skies loom where clouds despair;\nSun pierces moon, ghosts lose their names in diary.",
     "keywords": [
-      "darkness",
-      "sky",
-      "sun"
+      "fracture",
+      "savanna",
+      "eye"
     ],
-    "piece": "planet-scale"
+    "piece": "ghost"
   },
   "still-life/green-tea": {
     "description": "Beside an open book and a slice of strawberry cake, leaves settle to the bottom of a glass cup as the tea deepens in color.",
@@ -530,24 +530,24 @@
     "piece": "third-three"
   },
   "still-life/tourist": {
-    "description": "An anvil thunderhead at dusk flickering over a wheat field.",
-    "excerpt": "Pointing to five in the afternoon. Sunlight through the leaves like strung pearls,\nFlickering with the yellow-green light of fireflies, I carry my luggage,",
+    "description": "From seven in the morning until seven in the evening, a noodle shop fills and empties. Gray figures cross the pavement and take on the colors of their coats inside. The wood wears pale where diners rest their hands. At dusk, pendant lights pick out the steaming pot and the cook behind it.",
+    "excerpt": "That noodle shop, steam still rising from the steel pot,\nA warm spring hiding underground, hearing the sound of moving footsteps,",
     "keywords": [
-      "fireflies",
-      "sunlight",
-      "leaves"
+      "shutter",
+      "steam",
+      "lamplight"
     ],
-    "piece": "storm-plains"
+    "piece": "tourist"
   },
   "still-life/urban-monologue": {
-    "description": "A night city whose boulevards trace the command key in streetlight.",
-    "excerpt": "Red, green, yellow, realities we fail to name,\nColors of signals guiding us through streets the same.",
+    "description": "Bakery lights come on behind the glass as pedestrians wait to cross beneath a balcony garden.",
+    "excerpt": "It is red, merely red, a signal through the sprawl.\nOn my path to store, I was trapped in an urban hall.",
     "keywords": [
-      "streets",
-      "urban",
-      "colors"
+      "window",
+      "crossing",
+      "signal"
     ],
-    "piece": "command-city"
+    "piece": "urban-monologue"
   },
   "still-life/waiting-in-line-in-a-dream": {
     "description": "Mumbai's queen's necklace at night, lamps curving round the bay.",
@@ -560,14 +560,14 @@
     "piece": "marine-drive"
   },
   "still-life/washing": {
-    "description": "The jaipur water palace floating on a misty lake at sunrise.",
-    "excerpt": "At five, I get up from the boat, washing;\nSeven, washing, waking up, washing.",
+    "description": "Steam rises behind the shower glass. Beads gather on the near surface, merge and run down the pane.",
+    "excerpt": "Today, washing; tomorrow, washing.",
     "keywords": [
-      "waking",
-      "boat",
-      "washing"
+      "glass",
+      "droplets",
+      "steam"
     ],
-    "piece": "jal-mahal"
+    "piece": "washing"
   },
   "still-life/winter": {
     "description": "Ice retreats from pink painted tiles. A puddle gathers a reflection of the moon and bare branches.",
@@ -650,24 +650,24 @@
     "piece": "homeward-bridge"
   },
   "their-world/hope": {
-    "description": "Sky lanterns rising over a still mountain lake, one let go from a boat.",
-    "excerpt": "Angels with shining wings light up the sky.\nYou hear the whispers, you see the tears.",
+    "description": "A flower stands against frosted glass. Someone draws near and raises a hand as the blinds close.",
+    "excerpt": "I've brought a flower from the real world today.\nNo pretended smiles in this, our place, no way.",
     "keywords": [
-      "angels",
-      "spirits",
-      "sky"
+      "flower",
+      "hand",
+      "blinds"
     ],
-    "piece": "lantern-lake"
+    "piece": "hope"
   },
   "their-world/join-us": {
-    "description": "A tokyo side street in the rain, neon signs shining on the wet road.",
-    "excerpt": "You will see, on street billboards,",
+    "description": "Footsteps interrupt a sliver of light. A folded note slides under the door beside the artificial flowers.",
+    "excerpt": "We see the fake flowers in front of your door,\nThe lies your parents tell after fighting.",
     "keywords": [
-      "billboards",
-      "street",
-      "see"
+      "door",
+      "flowers",
+      "note"
     ],
-    "piece": "tokyo-rain"
+    "piece": "join-us"
   },
   "their-world/manifesto": {
     "description": "An ivory CRT on a writing desk. Letters slip inside the glass, gather into a white flame and cast light on the wall.",
@@ -740,14 +740,14 @@
     "piece": "siren"
   },
   "their-world/synesthesia": {
-    "description": "Dusk aarti on the ganga, lamps on the steps and diyas on the water.",
-    "excerpt": "Where do nature’s wandering flavors go?\nRice cake, salt pork, sliced fish face in a line,",
+    "description": "In the steam above a simmering pot, the lights of a Ferris wheel turn and dissolve.",
+    "excerpt": "Pink tongues and green tastings,\nWhere do nature’s wandering flavors go?",
     "keywords": [
-      "tastings",
-      "flavors",
-      "tongues"
+      "steam",
+      "wheel",
+      "heartbeat"
     ],
-    "piece": "varanasi-ghats"
+    "piece": "synesthesia"
   },
   "their-world/the-age-of-secrets": {
     "description": "The night earth from orbit, cloudflare requests arcing city to city.",

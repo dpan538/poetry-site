@@ -5,7 +5,7 @@ mod bottle;
 mod breakfast;
 mod counter;
 mod feet;
-mod ink;
+use super::ink;
 mod laundry;
 mod only;
 mod paper;

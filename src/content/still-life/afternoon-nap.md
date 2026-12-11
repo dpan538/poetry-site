@@ -1,5 +1,6 @@
 ---
 title: "Afternoon Nap"
+manifoldScene: "afternoon-nap"
 world: "still-life"
 order: 13
 firstLine: "After lunch, at Tabetomo in New York, A draft of Sapporo, a large serving of ramen."

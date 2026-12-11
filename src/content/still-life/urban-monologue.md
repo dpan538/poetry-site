@@ -1,5 +1,6 @@
 ---
 title: "Urban Monologue"
+manifoldScene: "urban-monologue"
 world: "still-life"
 order: 6
 firstLine: "Like ﬂowers on a balcony, I gaze at the wall."

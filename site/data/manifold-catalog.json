@@ -611,5 +611,95 @@
       "credit": "Original procedural Rust scene for Winter",
       "renderer": "atmospheres"
     }
+  },
+  {
+    "piece": "tourist",
+    "title": "From Shutter to Lamplight",
+    "description": "From seven in the morning until seven in the evening, a noodle shop fills and empties. Gray figures cross the pavement and take on the colors of their coats inside. The wood wears pale where diners rest their hands. At dusk, pendant lights pick out the steaming pot and the cook behind it.",
+    "original": {
+      "credit": "Original procedural Rust scene for Tourist",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "river",
+    "title": "Where the Ink Runs Thin",
+    "description": "A nib touches the page. A river of ink follows the paper fibres, growing paler as it spreads.",
+    "original": {
+      "credit": "Original procedural Rust scene for River",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "ghost",
+    "title": "A Fracture in the Sky",
+    "description": "A widening fracture splits the savanna sky. An eye appears in the tilted shard.",
+    "original": {
+      "credit": "Original procedural Rust scene for Ghost",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "afternoon-nap",
+    "title": "The Last Blink",
+    "description": "A ceiling fan gathers speed in the fading light. Between blinks the room recedes until the eyes stay closed.",
+    "original": {
+      "credit": "Original procedural Rust scene for Afternoon Nap",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "urban-monologue",
+    "title": "Across the Red Light",
+    "description": "Bakery lights come on behind the glass as pedestrians wait to cross beneath a balcony garden.",
+    "original": {
+      "credit": "Original procedural Rust scene for Urban Monologue",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "synesthesia",
+    "title": "A Fairground in the Steam",
+    "description": "In the steam above a simmering pot, the lights of a Ferris wheel turn and dissolve.",
+    "original": {
+      "credit": "Original procedural Rust scene for Synesthesia",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "join-us",
+    "title": "Under the Door",
+    "description": "Footsteps interrupt a sliver of light. A folded note slides under the door beside the artificial flowers.",
+    "original": {
+      "credit": "Original procedural Rust scene for Join Us",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "hope",
+    "title": "A Hand Beyond the Glass",
+    "description": "A flower stands against frosted glass. Someone draws near and raises a hand as the blinds close.",
+    "original": {
+      "credit": "Original procedural Rust scene for Hope",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "washing",
+    "title": "After the Shower",
+    "description": "Steam rises behind the shower glass. Beads gather on the near surface, merge and run down the pane.",
+    "original": {
+      "credit": "Original procedural Rust scene for Washing",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "young-blood",
+    "title": "Five Pegs and a Red Thread",
+    "description": "An indigo cloth hangs from five pegs above a courtyard. Red stitches close a tear in the moving fabric.",
+    "original": {
+      "credit": "Original procedural Rust scene for Young Blood",
+      "renderer": "atmospheres"
+    }
   }
 ]

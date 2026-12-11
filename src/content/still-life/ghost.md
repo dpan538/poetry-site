@@ -1,5 +1,6 @@
 ---
 title: "Ghost"
+manifoldScene: "ghost"
 world: "still-life"
 order: 24
 firstLine: "Upon the prairie, here, zebras bend and tear, Their breast, born from light, common and ordinary."

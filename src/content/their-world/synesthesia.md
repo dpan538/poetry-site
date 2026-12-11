@@ -1,5 +1,6 @@
 ---
 title: "Synesthesia"
+manifoldScene: "synesthesia"
 world: "their-world"
 order: 24
 firstLine: "Pink tongues and green tastings,"

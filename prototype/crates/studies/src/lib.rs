@@ -204,7 +204,7 @@ impl Renderer {
         narrow: bool,
         pixels: &[u8],
     ) -> Result<Self, JsValue> {
-        let fine_dots = scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind);
+        let fine_dots = scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) || scene::is_eighth_batch(kind);
         let (cols, rows) = match (kind, narrow) {
             (scene::SHADOW, true) => (68, 40),
             (scene::SHADOW, false) => (102, 60),
@@ -435,7 +435,7 @@ struct Player {
     looping: bool,
     paused: Flag<bool>,
     last: Flag<Option<f64>>,
-    frame_carry: Option<Flag<f64>>,
+    frame_carry: Option<(u8, Flag<f64>)>,
     pending: Flag<Option<i32>>,
     callback: RefCell<Option<Frame>>,
 }
@@ -472,12 +472,17 @@ impl Player {
             self.last.set(Some(now));
         }
         let dt = now - last;
-        let draw = if let Some(carry) = &self.frame_carry {
-            let frame = 1000. / 24.;
-            let ready = dt + carry.get() >= frame;
+        let draw = if let Some((fps, carry)) = &self.frame_carry {
+            let frame = 1000. / f64::from(*fps);
+            // On a 60 Hz display a rounded timestamp can be just shy of two
+            // refreshes. Keep the signed remainder rather than skipping a vsync.
+            let elapsed = dt + carry.get();
+            let slack = if *fps == 30 { 0.65 } else { 0. };
+            let intervals = ((elapsed + slack) / frame).floor();
+            let ready = intervals >= 1.;
             if ready {
                 carry.set(if dt < 500. {
-                    (dt + carry.get()) % frame
+                    elapsed - intervals * frame
                 } else {
                     0.
                 });
@@ -542,8 +547,8 @@ impl SceneStudy {
             looping,
             paused: Flag::new(true),
             last: Flag::new(None),
-            frame_carry: (scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind))
-                .then(|| Flag::new(0.)),
+            frame_carry: (scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) || scene::is_eighth_batch(kind))
+                .then(|| (if kind == 48 { 30 } else { 24 }, Flag::new(0.))),
             pending: Flag::new(None),
             callback: RefCell::new(None),
         });
@@ -599,6 +604,9 @@ impl SceneStudy {
     }
     pub fn elapsed(&self) -> f32 {
         self.player.elapsed.get()
+    }
+    pub fn frame_rate(&self) -> u8 {
+        self.player.frame_carry.as_ref().map_or(15, |(fps, _)| *fps)
     }
     pub fn duration(&self) -> Option<f32> {
         self.player.duration
@@ -697,6 +705,16 @@ fn published_kind(slug: &str) -> Option<u8> {
         "siren" => Some(45),
         "how" => Some(46),
         "winter" => Some(47),
+        "tourist" => Some(48),
+        "river" => Some(49),
+        "ghost" => Some(50),
+        "afternoon-nap" => Some(51),
+        "urban-monologue" => Some(52),
+        "synesthesia" => Some(53),
+        "join-us" => Some(54),
+        "hope" => Some(55),
+        "washing" => Some(56),
+        "young-blood" => Some(57),
         _ => None,
     }
 }
@@ -711,7 +729,7 @@ pub fn mount_atmosphere(
     let kind = published_kind(slug)
         .ok_or_else(|| JsValue::from_str("Unknown published MANIFOLD atmosphere"))?;
     let window = web_sys::window().ok_or_else(|| JsValue::from_str("Missing window"))?;
-    let narrow = if scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) {
+    let narrow = if scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) || scene::is_eighth_batch(kind) {
         canvas.client_width() < 510
     } else {
         window
@@ -759,6 +777,16 @@ pub fn mount_atmosphere(
             45 => 7.1,
             46 => 8.2,
             47 => 11.4,
+            48 => 11.6,
+            49 => 10.0,
+            50 => 13.5,
+            51 => 6.4,
+            52 => 11.9,
+            53 => 7.3,
+            54 => 9.7,
+            55 => 11.9,
+            56 => 7.6,
+            57 => 9.4,
             _ => 0.,
         })
     } else {
@@ -873,6 +901,16 @@ mod publication_tests {
             ("siren", 45),
             ("how", 46),
             ("winter", 47),
+            ("tourist", 48),
+            ("river", 49),
+            ("ghost", 50),
+            ("afternoon-nap", 51),
+            ("urban-monologue", 52),
+            ("synesthesia", 53),
+            ("join-us", 54),
+            ("hope", 55),
+            ("washing", 56),
+            ("young-blood", 57),
         ] {
             assert_eq!(published_kind(slug), Some(kind));
             let plates = crate::plate_sources::SOURCES

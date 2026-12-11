@@ -1,5 +1,6 @@
 ---
 title: "Join Us"
+manifoldScene: "join-us"
 world: "their-world"
 order: 8
 firstLine: "come to the new world."

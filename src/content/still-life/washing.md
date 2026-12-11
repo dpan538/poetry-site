@@ -1,5 +1,6 @@
 ---
 title: "Washing"
+manifoldScene: "washing"
 world: "still-life"
 order: 20
 firstLine: "At five, I get up from the boat, washing; Seven, washing, waking up, washing."

@@ -1,5 +1,6 @@
 ---
 title: "Tourist"
+manifoldScene: "tourist"
 world: "still-life"
 order: 2
 firstLine: "In time, a high wall rises, a fortress is built, Only to resist the erosion of time, the invasion of memories, Until opening that door weathered by wind, looking inside, There is nothing, no people or"

@@ -1,5 +1,8 @@
 //! Original short studies composed directly at the character-grid resolution.
 mod ears;
+pub(crate) mod eighth;
+#[path = "seventh/ink.rs"]
+mod ink;
 mod exteriors;
 mod interiors;
 mod missing;

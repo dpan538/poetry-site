@@ -1,4 +1,4 @@
-pub(crate) use additional_studies::{seventh, sixth};
+pub(crate) use additional_studies::{eighth, seventh, sixth};
 #[path = "additional_studies/mod.rs"]
 mod additional_studies;
 pub(crate) use additional_studies::{
@@ -37,14 +37,19 @@ pub fn is_study(kind: u8) -> bool {
         || is_fourth_batch(kind)
         || is_sixth_batch(kind)
         || is_seventh_batch(kind)
+        || is_eighth_batch(kind)
 }
 
 pub fn is_seventh_batch(kind: u8) -> bool {
     (38..=47).contains(&kind)
 }
 
+pub fn is_eighth_batch(kind: u8) -> bool {
+    (48..=57).contains(&kind)
+}
+
 pub fn uses_open_dots(kind: u8) -> bool {
-    matches!(kind, 44 | 45) // Early Spring, Siren
+    matches!(kind, 44 | 45) || is_eighth_batch(kind)
 }
 
 pub fn is_sixth_batch(kind: u8) -> bool {
@@ -53,6 +58,7 @@ pub fn is_sixth_batch(kind: u8) -> bool {
 
 pub fn is_illustration(kind: u8) -> bool {
     (COIN..=CANDLE).contains(&kind) || is_sixth_batch(kind) || is_seventh_batch(kind)
+        || is_eighth_batch(kind)
 }
 
 pub fn is_fourth_batch(kind: u8) -> bool {
@@ -66,6 +72,7 @@ pub fn duration(kind: u8) -> Option<f32> {
         BORING_CLOUDS => Some(12.),
         COTTAGE => Some(14.),
         38..=47 => Some(seventh::duration(kind)),
+        48..=57 => Some(eighth::duration(kind)),
         sixth::PHOTO..=sixth::POCKETS => sixth::duration(kind),
         _ => additional_studies::duration(kind),
     }
@@ -251,6 +258,7 @@ enum Artwork {
     FourthBatch(fourth_batch::Artwork),
     Additional(additional_studies::Artwork),
     Seventh(seventh::Artwork),
+    Eighth(eighth::Artwork),
     Sixth(sixth::Artwork),
 }
 impl Scene {
@@ -369,6 +377,7 @@ impl Scene {
                     Artwork::Additional(additional_studies::Artwork::new(kind, cols, rows))
                 }
                 38..=47 => Artwork::Seventh(seventh::Artwork::new(kind, cols, rows)),
+                48..=57 => Artwork::Eighth(eighth::Artwork::new(kind, cols, rows)),
                 sixth::PHOTO..=sixth::POCKETS => {
                     Artwork::Sixth(sixth::Artwork::new(kind, cols, rows))
                 }
@@ -383,6 +392,7 @@ impl Scene {
             Artwork::FourthBatch(scene) => scene.update(seconds),
             Artwork::Additional(scene) => scene.update(seconds),
             Artwork::Seventh(scene) => scene.update(seconds),
+            Artwork::Eighth(scene) => scene.update(seconds),
             Artwork::Sixth(scene) => scene.update(seconds),
         }
     }
@@ -393,6 +403,7 @@ impl Scene {
             Artwork::FourthBatch(scene) => scene.sample(x, y),
             Artwork::Additional(scene) => scene.sample(x, y),
             Artwork::Seventh(scene) => scene.sample(x, y),
+            Artwork::Eighth(scene) => scene.sample(x, y),
             Artwork::Sixth(scene) => scene.sample(x, y),
         }
     }

@@ -1,5 +1,6 @@
 ---
 title: "Young Blood"
+manifoldScene: "young-blood"
 world: "bless-you"
 order: 23
 firstLine: "You ask me to share your pain, calling it suffering."

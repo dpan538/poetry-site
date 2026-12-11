@@ -1,5 +1,6 @@
 ---
 title: "Hope"
+manifoldScene: "hope"
 world: "their-world"
 order: 9
 firstLine: "Hope is right here, call it what you may, I've brought a flower from the real world today."
