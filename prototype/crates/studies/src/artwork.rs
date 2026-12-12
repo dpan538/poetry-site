@@ -3,6 +3,9 @@
 //! before character coverage. Time is continuous: the review ruler is not a loop.
 use super::*;
 
+#[path = "additional_studies/ninth/silver.rs"]
+mod silver;
+
 const CW: usize = 640;
 const CH: usize = 100;
 
@@ -72,6 +75,11 @@ fn sample_sheet(field: &[f32], x: f32, y: f32) -> f32 {
 
 impl Artwork {
     pub(super) fn new(kind: u8, w: usize, h: usize) -> Self {
+        Self::layers(kind, w, h, true)
+    }
+
+    // The lake study shares the ray-cast mountains but paints its own banks.
+    fn layers(kind: u8, w: usize, h: usize, decorate_lake: bool) -> Self {
         let mut cloud = vec![0.; CW * CH];
         let mut cloud_edge = cloud.clone();
         let seed = [2.6, 9.3, 0., 24.7, 18.2, 41.8][kind as usize];
@@ -93,7 +101,7 @@ impl Artwork {
                 base.push(match kind {
                     0 => bridge(u, v),
                     1 => supper_filtered(u, v, w, h),
-                    3 | 5 => alpine(kind, u, v),
+                    3 | 5 => alpine(kind, u, v, decorate_lake),
                     4 => arcade(u, v),
                     _ => unreachable!(),
                 });
@@ -434,7 +442,7 @@ fn shade_terrain(px: f32, py: f32, z: f32, kind: u8) -> Color {
     };
     mix(color, canopy, wood * if kind == 5 { 0.5 } else { 0.55 })
 }
-fn alpine(kind: u8, x: f32, y: f32) -> Sample {
+fn alpine(kind: u8, x: f32, y: f32, decorate_lake: bool) -> Sample {
     let shore = lake_shore_y(x);
     let water = kind == 3 && y > shore;
     let mut s = Sample::new(
@@ -452,6 +460,9 @@ fn alpine(kind: u8, x: f32, y: f32) -> Sample {
         }
     }
     if kind == 3 {
+        if !decorate_lake {
+            return s;
+        }
         // A far treeline separates real mountain relief from the waterline.
         for i in 0..37 {
             let cx = i as f32 / 36.;

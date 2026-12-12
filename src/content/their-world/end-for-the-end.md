@@ -1,5 +1,6 @@
 ---
 title: "End for the end"
+manifoldScene: "end-for-the-end"
 world: "their-world"
 order: 22
 firstLine: "Watching the flags in the faring wind, making a sign,"

@@ -1,6 +1,6 @@
 # MANIFOLD scene studies
 
-The atmospheric batch contains five approved originals, numbered **01, 02, 04, 05, 06**. They are assigned to Going Home, The Observer, Silver Tipped Shoes, Sleeping In and Iron Nails.
+The atmospheric batch contains five approved originals, numbered **01, 02, 04, 05, 06**. The Observer and Silver Tipped Shoes now use their ninth-gallery versions in the publication. The original studies remain available in the gallery.
 
 ```sh
 sh scripts/site studies 4381
@@ -29,11 +29,13 @@ Time is **continuous** in the atmospheric batch. The first-minute ruler lets vie
 
 ## Publication runtime
 
-The static build generates `atmospheres.js` and `atmospheres_bg.wasm` from this crate. A catalogue entry with `original.renderer: atmospheres` puts `data-atmosphere` on the poem dialog. Opening MANIFOLD imports the module on demand. `mount_atmosphere` resolves the 55 approved slugs and selects the desktop or mobile grid. The player preserves elapsed time while resizing, pauses in hidden tabs, renders a still for reduced motion, and releases the frame callback on close. The local gallery provides inspection controls.
+The static build generates `atmospheres.js` and `atmospheres_bg.wasm` from this crate. A catalogue entry with `original.renderer: atmospheres` puts `data-atmosphere` on the poem dialog. Opening MANIFOLD imports the module on demand. `mount_atmosphere` resolves the 65 approved slugs and selects the desktop or mobile grid. The player preserves elapsed time while resizing, pauses in hidden tabs, renders a still for reduced motion, and releases the frame callback on close. The local gallery provides inspection controls.
 
 The [sixth gallery](http://localhost:4381/?batch=sixth) contains ten procedural scenes for Photo, Trash, Telecine, Roaring, Side, Unworthy, Traces Of Healing, Room, Green Tea and Pockets. They run at 24 fps. Room repeats its two passages in a 13-second loop. The other nine stop on the final frame and support replay. Reduced motion selects a still from each scene.
 
 The [seventh gallery](http://localhost:4381/?batch=seventh) contains Third Three, The Wrapper, Window, Breakfast, Feet, The Only, Early Spring, Siren, How and Winter. Each animation draws its own scene in Rust and plays once at a target of 24 fps. Early Spring and Siren combine four samples per dot to preserve fine lines.
+
+The [ninth gallery](http://localhost:4381/?batch=ninth) adds ten animations and revisits The Observer and Silver Tipped Shoes under their existing publication IDs. All twelve target 24 fps and offer a selected frame for reduced motion.
 
 ## Character renderer
 

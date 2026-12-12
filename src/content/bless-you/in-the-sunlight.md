@@ -1,5 +1,6 @@
 ---
 title: "In The Sunlight"
+manifoldScene: "in-the-sunlight"
 world: "bless-you"
 order: 7
 firstLine: "My gaze drifts over one who sleeps in calm repose, Beyond the chairback, there, I see those hands unfold."

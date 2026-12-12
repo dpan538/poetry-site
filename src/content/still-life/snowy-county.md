@@ -1,5 +1,6 @@
 ---
 title: "Snowy County"
+manifoldScene: "snowy-county"
 world: "still-life"
 order: 10
 firstLine: "Sunlight glides across the rooftop."

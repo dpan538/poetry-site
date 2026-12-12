@@ -3,7 +3,7 @@
 use super::*;
 
 #[derive(Clone, Copy)]
-pub(super) struct Shoe {
+pub(in crate::scene::additional_studies) struct Shoe {
     step: f32,
     clearance: f32,
     pitch: f32,
@@ -47,7 +47,7 @@ impl Shoe {
             self.pitch * (1. - seated),
         )
     }
-    fn point(&self, along: f32, height: f32) -> Pt {
+    pub(in crate::scene::additional_studies) fn point(&self, along: f32, height: f32) -> Pt {
         let pivot = if self.pitch < 0. { -5.8 } else { 11. };
         let angle = if self.pitch > 0. && along > pivot {
             0.
@@ -61,7 +61,7 @@ impl Shoe {
         )
     }
 
-    pub(super) fn ankle(&self) -> Pt {
+    pub(in crate::scene::additional_studies) fn ankle(&self) -> Pt {
         self.point(0., 7.5)
     }
     pub(super) fn contacts(&self) -> [(Pt, f32); 3] {

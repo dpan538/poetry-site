@@ -10,14 +10,14 @@
     ]
   },
   "bless-you/behind-my-mind": {
-    "description": "Aurora curtains rippling over a still fjord, a cabin lit on the shore.",
+    "description": "A silhouette waves across the courtyard. The words in the open book begin to drift.",
     "excerpt": "Still, you wave from where you stand,\nYour eyes fixed past me, their light no longer gleams.",
     "keywords": [
       "gleams",
       "wave",
       "clouded"
     ],
-    "piece": "aurora-fjord"
+    "piece": "behind-my-mind"
   },
   "bless-you/beloved": {
     "piece": "heart-flare",
@@ -120,14 +120,14 @@
     "piece": "how"
   },
   "bless-you/in-the-sunlight": {
-    "description": "The earth rising over a cratered lunar horizon in long low sunlight.",
+    "description": "Low sunlight crosses the old Lewistown platform. A woman in red and a child hold hands as the train pulls away.",
     "excerpt": "Awaiting sunlight's touch, where children stay and play.\nShadows retreat as moments hold their way,",
     "keywords": [
       "sunlight",
       "shadows",
       "retreat"
     ],
-    "piece": "earthrise"
+    "piece": "in-the-sunlight"
   },
   "bless-you/kite": {
     "description": "Pine ridges fading into morning fog, sunbeams slanting through.",
@@ -180,7 +180,7 @@
     "piece": "river"
   },
   "bless-you/silver-tipped-shoes": {
-    "description": "Silver snow ridges and one sharp ice facet rise over a dark blue mirror lake under a pale moon.",
+    "description": "A night heron holds still above the moonlit lake. As the peaks fall out of focus, a red eye catches the light.",
     "excerpt": "Silver-tipped shoes, shiny and bright,\nCatch my eyes with their gleaming light.",
     "keywords": [
       "shoes",
@@ -230,14 +230,14 @@
     "piece": "the-only"
   },
   "bless-you/today": {
-    "description": "Light shafts, swaying kelp and a turning school of fish over a reef.",
+    "description": "A drop disturbs the moon reflected in a metal cup. By the time the surface settles, day has broken.",
     "excerpt": "While shrimp floats in the sink below,\njust a fork needed till dawn's light is thrown.",
     "keywords": [
       "shrimp",
       "floats",
       "sink"
     ],
-    "piece": "deep-reef"
+    "piece": "today"
   },
   "bless-you/traces-of-healing": {
     "description": "Grass pushes through a widening crack in the ground. Leaves unfurl, buds open and the stems bend together in the wind.",
@@ -260,14 +260,14 @@
     "piece": "unworthy"
   },
   "bless-you/wandering": {
-    "description": "The vercel triangle over a mirror of salt, the sun rising behind its tip.",
+    "description": "A robot cat investigates a glowing phone until a real mouse stirs under the cabinet.",
     "excerpt": "In silent rooms where words remain spoken,\nThe kitten bites the mouse, hunger awoken.",
     "keywords": [
       "awoken",
       "kitten",
       "hunger"
     ],
-    "piece": "salt-flat"
+    "piece": "wandering"
   },
   "bless-you/young-blood": {
     "description": "An indigo cloth hangs from five pegs above a courtyard. Red stitches close a tear in the moving fabric.",
@@ -330,14 +330,14 @@
     "piece": "boring-clouds"
   },
   "still-life/breathe-away": {
-    "description": "A black spire and an orange cloud over a blue hour city and its river.",
+    "description": "Sparrows lift off one by one. A bare branch springs back and lets go of its snow.",
     "excerpt": "Watching footsteps beyond the wall.\nWhite goose rise with wings spread wild,",
     "keywords": [
       "goose",
       "wings",
       "birds"
     ],
-    "piece": "prism-city"
+    "piece": "breathe-away"
   },
   "still-life/church": {
     "piece": "winter-church",
@@ -440,14 +440,14 @@
     "piece": "just-a-sign"
   },
   "still-life/night-light": {
-    "description": "A lighthouse turning its beam under moonlit clouds over a dark sea.",
+    "description": "A door closes. A lamp reflected in the bedroom window drifts like a jellyfish over the distant lights.",
     "excerpt": "Like a jellyfish drifting through deep sea waters,\nOr some self-illuminating creature unnamed,",
     "keywords": [
       "self-illuminating",
       "sea",
       "jellyfish"
     ],
-    "piece": "night-coast"
+    "piece": "night-light"
   },
   "still-life/photo": {
     "description": "A gallery visitor faces a framed railway station. Inside the picture, people wave goodbye as the train pulls away, leaving the platforms empty.",
@@ -490,14 +490,14 @@
     "piece": "sleeping-courtyard"
   },
   "still-life/snowy-county": {
-    "description": "Snow peaks catching first light above a still, misty mountain lake.",
+    "description": "A lone walker crosses the stone arch. As the view widens, two figures leave the church, a child follows the tracks in the snow and someone waves from a window.",
     "excerpt": "As I walk past, it is white, snowy.\nInto every corner of sight,",
     "keywords": [
       "snowy",
       "snow",
       "mountains"
     ],
-    "piece": "alpine-dawn"
+    "piece": "snowy-county"
   },
   "still-life/stone-frog": {
     "description": "Two green stone frogs are seen in profile under cherry blossoms. A loose petal turns and settles between their plinths.",
@@ -580,14 +580,14 @@
     "piece": "winter"
   },
   "still-life/yellow": {
-    "description": "Sunset on lake pichola, udaipur's palaces glowing over the water.",
+    "description": "A duck slips through the pavilion’s reflection. On the table, coffee drips into a glass server beside a cup of purple tea.",
     "excerpt": "Looking back, I see birds by the water,\nIn the ripples, in the park.",
     "keywords": [
       "sunset",
       "sun",
       "birds"
     ],
-    "piece": "lake-pichola"
+    "piece": "yellow"
   },
   "their-world/breakfast": {
     "description": "At citizenM Boston North Station, pendant lamps light the breakfast table before dawn. As the sun clears the roofs, shadows shorten over toast, avocado and roast tomatoes.",
@@ -620,24 +620,24 @@
     "piece": "cottage"
   },
   "their-world/end-for-the-end": {
-    "description": "The sun sets past a pine headland, lit cloud, glitter on rolling sea.",
+    "description": "A red pennant catches the wind. As dusk settles over the harbour, the wake picks up the lights of the receding quay.",
     "excerpt": "Hearing the heartbeat, an echo in the vein,\nGlass of gloomy night, stranded on the milky shoal, in sweet,",
     "keywords": [
       "gloomy",
       "milky",
       "sun"
     ],
-    "piece": "ocean-sunset"
+    "piece": "end-for-the-end"
   },
   "their-world/farewell": {
-    "description": "A desert highway at dusk, rushing toward the mountains and last light.",
+    "description": "Two figures take opposite turns. The camera rises above the flowers to reveal the scale of the hedge maze.",
     "excerpt": "Confined beneath this vast sky,\nI, therefore, should begin to say goodbye.",
     "keywords": [
       "goodbye",
       "farewells",
       "journey"
     ],
-    "piece": "night-highway"
+    "piece": "farewell"
   },
   "their-world/going-home": {
     "description": "A vermilion bridge lands on a stone quay beside a warm house, connected to its entrance by a short shore path.",
@@ -770,7 +770,7 @@
     ]
   },
   "their-world/the-observer": {
-    "description": "A warm candlelit dinner inside, with seven black-coated observers barely visible outside a dark night window.",
+    "description": "Seven silent figures watch through rainy glass as a bowl of soup steams between two candles.",
     "excerpt": "I am the observer, I watch all this happen.\nWe stand outside the window,",
     "keywords": [
       "observer",

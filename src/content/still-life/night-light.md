@@ -1,5 +1,6 @@
 ---
 title: "Night Light"
+manifoldScene: "night-light"
 world: "still-life"
 order: 23
 firstLine: "I close the door, turn on the night light."

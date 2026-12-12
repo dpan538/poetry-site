@@ -1,5 +1,6 @@
 ---
 title: "Breathe Away"
+manifoldScene: "breathe-away"
 world: "still-life"
 order: 27
 firstLine: "Sunlight enters his home, wait, Life after snow, with sparrows, start, Iron wire leaps from cars to trees, Dead woods became birds, To fly, suddenly free."

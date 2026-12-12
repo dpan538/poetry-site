@@ -1,5 +1,6 @@
 ---
 title: "Wandering"
+manifoldScene: "wandering"
 world: "bless-you"
 order: 12
 firstLine: "Don't be afraid, We're still on Earth today."

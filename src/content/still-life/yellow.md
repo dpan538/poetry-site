@@ -1,5 +1,6 @@
 ---
 title: "Yellow"
+manifoldScene: "yellow"
 world: "still-life"
 order: 18
 firstLine: "Random ink, one night, fills the sky."

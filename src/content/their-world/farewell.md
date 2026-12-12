@@ -1,5 +1,6 @@
 ---
 title: "Farewell"
+manifoldScene: "farewell"
 world: "their-world"
 order: 21
 firstLine: "This is their world, after all, where I once came, and then decided to leave."

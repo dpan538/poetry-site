@@ -242,7 +242,8 @@
   },
   {
     "piece": "observer-supper",
-    "description": "A warm candlelit dinner inside, with seven black-coated observers barely visible outside a dark night window.",
+    "title": "Seven at the Window",
+    "description": "Seven silent figures watch through rainy glass as a bowl of soup steams between two candles.",
     "original": {
       "credit": "Original procedural Rust scene for The Observer",
       "renderer": "atmospheres"
@@ -250,7 +251,8 @@
   },
   {
     "piece": "silver-lake",
-    "description": "Silver snow ridges and one sharp ice facet rise over a dark blue mirror lake under a pale moon.",
+    "title": "The Night Heron",
+    "description": "A night heron holds still above the moonlit lake. As the peaks fall out of focus, a red eye catches the light.",
     "original": {
       "credit": "Original procedural Rust scene for Silver Tipped Shoes",
       "renderer": "atmospheres"
@@ -699,6 +701,96 @@
     "description": "An indigo cloth hangs from five pegs above a courtyard. Red stitches close a tear in the moving fabric.",
     "original": {
       "credit": "Original procedural Rust scene for Young Blood",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "night-light",
+    "title": "A Jellyfish in the Glass",
+    "description": "A door closes. A lamp reflected in the bedroom window drifts like a jellyfish over the distant lights.",
+    "original": {
+      "credit": "Original procedural Rust scene for Night Light",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "in-the-sunlight",
+    "title": "Leaving Lewistown",
+    "description": "Low sunlight crosses the old Lewistown platform. A woman in red and a child hold hands as the train pulls away.",
+    "original": {
+      "credit": "Original procedural Rust scene for In The Sunlight",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "breathe-away",
+    "title": "The Weight of Sparrows",
+    "description": "Sparrows lift off one by one. A bare branch springs back and lets go of its snow.",
+    "original": {
+      "credit": "Original procedural Rust scene for Breathe Away",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "yellow",
+    "title": "Coffee by the Pavilion",
+    "description": "A duck slips through the pavilion’s reflection. On the table, coffee drips into a glass server beside a cup of purple tea.",
+    "original": {
+      "credit": "Original procedural Rust scene for Yellow",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "snowy-county",
+    "title": "Snow at the Bridge",
+    "description": "A lone walker crosses the stone arch. As the view widens, two figures leave the church, a child follows the tracks in the snow and someone waves from a window.",
+    "original": {
+      "credit": "Original procedural Rust scene for Snowy County",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "wandering",
+    "title": "A Mouse After Midnight",
+    "description": "A robot cat investigates a glowing phone until a real mouse stirs under the cabinet.",
+    "original": {
+      "credit": "Original procedural Rust scene for Wandering",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "today",
+    "title": "Daybreak in a Cup",
+    "description": "A drop disturbs the moon reflected in a metal cup. By the time the surface settles, day has broken.",
+    "original": {
+      "credit": "Original procedural Rust scene for Today",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "behind-my-mind",
+    "title": "Across the Courtyard",
+    "description": "A silhouette waves across the courtyard. The words in the open book begin to drift.",
+    "original": {
+      "credit": "Original procedural Rust scene for Behind My Mind",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "farewell",
+    "title": "Where the Paths Divide",
+    "description": "Two figures take opposite turns. The camera rises above the flowers to reveal the scale of the hedge maze.",
+    "original": {
+      "credit": "Original procedural Rust scene for Farewell",
+      "renderer": "atmospheres"
+    }
+  },
+  {
+    "piece": "end-for-the-end",
+    "title": "A Pennant at Dusk",
+    "description": "A red pennant catches the wind. As dusk settles over the harbour, the wake picks up the lights of the receding quay.",
+    "original": {
+      "credit": "Original procedural Rust scene for End for the end",
       "renderer": "atmospheres"
     }
   }

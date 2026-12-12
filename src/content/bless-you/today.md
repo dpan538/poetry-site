@@ -1,5 +1,6 @@
 ---
 title: "Today"
+manifoldScene: "today"
 world: "bless-you"
 order: 18
 firstLine: "The moon flips, open a day, ripples and metal kneaded into a cup, quiet drum from my soul has delayed, by the bed's edge, push me to a drop, Everyone sleeps at the stop."

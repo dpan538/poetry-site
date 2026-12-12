@@ -100,6 +100,7 @@ mod passerby;
 mod sun;
 #[path = "walk.rs"]
 mod walk;
+pub(in crate::scene::additional_studies) use walk::Walk;
 pub(super) use sun::Sun;
 
 // Muted work clothes under the same daylight as the plaster, wood and tile.

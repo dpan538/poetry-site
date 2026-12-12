@@ -204,7 +204,7 @@ impl Renderer {
         narrow: bool,
         pixels: &[u8],
     ) -> Result<Self, JsValue> {
-        let fine_dots = scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) || scene::is_eighth_batch(kind);
+        let fine_dots = scene::uses_fine_dots(kind);
         let (cols, rows) = match (kind, narrow) {
             (scene::SHADOW, true) => (68, 40),
             (scene::SHADOW, false) => (102, 60),
@@ -219,6 +219,7 @@ impl Renderer {
             (scene::THERMOS | scene::WHITE_TREE | scene::FEATHER | scene::BLACK_PAINT, false) => {
                 (119, 70)
             }
+            (scene::SNOWY_COUNTY, _) => (816, 480),
             (_, _) if scene::uses_open_dots(kind) => (646, 380),
             (38 | 41, true) if scene::is_seventh_batch(kind) => (459, 270),
             (38 | 41, false) if scene::is_seventh_batch(kind) => (765, 450),
@@ -547,7 +548,7 @@ impl SceneStudy {
             looping,
             paused: Flag::new(true),
             last: Flag::new(None),
-            frame_carry: (scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) || scene::is_eighth_batch(kind))
+            frame_carry: scene::uses_fine_dots(kind)
                 .then(|| (if kind == 48 { 30 } else { 24 }, Flag::new(0.))),
             pending: Flag::new(None),
             callback: RefCell::new(None),
@@ -661,8 +662,6 @@ impl Drop for SceneStudy {
 fn published_kind(slug: &str) -> Option<u8> {
     match slug {
         "homeward-bridge" => Some(0),
-        "observer-supper" => Some(1),
-        "silver-lake" => Some(3),
         "sleeping-courtyard" => Some(4),
         "iron-shrine" => Some(5),
         "shadow" => Some(scene::SHADOW),
@@ -715,6 +714,18 @@ fn published_kind(slug: &str) -> Option<u8> {
         "hope" => Some(55),
         "washing" => Some(56),
         "young-blood" => Some(57),
+        "night-light" => Some(58),
+        "in-the-sunlight" => Some(59),
+        "breathe-away" => Some(60),
+        "yellow" => Some(61),
+        "snowy-county" => Some(62),
+        "wandering" => Some(63),
+        "today" => Some(64),
+        "behind-my-mind" => Some(65),
+        "farewell" => Some(66),
+        "end-for-the-end" => Some(67),
+        "observer-supper" => Some(68),
+        "silver-lake" => Some(69),
         _ => None,
     }
 }
@@ -729,7 +740,7 @@ pub fn mount_atmosphere(
     let kind = published_kind(slug)
         .ok_or_else(|| JsValue::from_str("Unknown published MANIFOLD atmosphere"))?;
     let window = web_sys::window().ok_or_else(|| JsValue::from_str("Missing window"))?;
-    let narrow = if scene::is_sixth_batch(kind) || scene::is_seventh_batch(kind) || scene::is_eighth_batch(kind) {
+    let narrow = if scene::uses_fine_dots(kind) {
         canvas.client_width() < 510
     } else {
         window
@@ -787,6 +798,18 @@ pub fn mount_atmosphere(
             55 => 11.9,
             56 => 7.6,
             57 => 9.4,
+            58 => 9.1,
+            59 => 3.2,
+            60 => 3.59,
+            61 => 13.36,
+            62 => 9.8,
+            63 => 4.66,
+            64 => 6.12,
+            65 => 7.47,
+            66 => 6.4,
+            67 => 10.7,
+            68 => 8.2,
+            69 => 14.95,
             _ => 0.,
         })
     } else {
@@ -857,8 +880,6 @@ mod publication_tests {
     fn only_approved_studies_have_publication_ids() {
         for (slug, kind) in [
             ("homeward-bridge", 0),
-            ("observer-supper", 1),
-            ("silver-lake", 3),
             ("sleeping-courtyard", 4),
             ("iron-shrine", 5),
             ("shadow", scene::SHADOW),
@@ -911,6 +932,18 @@ mod publication_tests {
             ("hope", 55),
             ("washing", 56),
             ("young-blood", 57),
+            ("night-light", 58),
+            ("in-the-sunlight", 59),
+            ("breathe-away", 60),
+            ("yellow", 61),
+            ("snowy-county", 62),
+            ("wandering", 63),
+            ("today", 64),
+            ("behind-my-mind", 65),
+            ("farewell", 66),
+            ("end-for-the-end", 67),
+            ("observer-supper", 68),
+            ("silver-lake", 69),
         ] {
             assert_eq!(published_kind(slug), Some(kind));
             let plates = crate::plate_sources::SOURCES

@@ -1,5 +1,6 @@
 ---
 title: "Behind My Mind"
+manifoldScene: "behind-my-mind"
 world: "bless-you"
 order: 16
 firstLine: "Within your mind the cosmos dwell, Beyond my form, behind me still, Heavenly whispers, I can tell."

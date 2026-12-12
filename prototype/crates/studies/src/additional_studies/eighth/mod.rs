@@ -9,6 +9,7 @@ mod nap;
 mod river;
 mod soup;
 mod tourist;
+pub(super) use tourist::Walk;
 mod urban;
 mod washing;
 

@@ -30,11 +30,11 @@ const POSES: [[f32; 3]; 20] = [
 ];
 
 #[derive(Clone, Copy)]
-pub(super) struct Leg {
+pub(in crate::scene::additional_studies) struct Leg {
     pub knee: Pt,
     pub shoe: Shoe,
 }
-pub(super) struct Walk {
+pub(in crate::scene::additional_studies) struct Walk {
     pub hip: Pt,
     pub legs: [Leg; 2],
 }
@@ -108,7 +108,7 @@ impl Walk {
     pub(super) fn stride(seed: i32) -> f32 {
         106. + 12. * hash(seed, 27)
     }
-    pub(super) fn at(distance: f32, stride: f32) -> Self {
+    pub(in crate::scene::additional_studies) fn at(distance: f32, stride: f32) -> Self {
         let f = (distance / stride).rem_euclid(1.);
         let a = Phase::new(f, stride);
         let b = Phase::new((f + 0.5).fract(), stride);
